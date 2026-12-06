@@ -27,8 +27,8 @@ nvm use
 ## Запуск
 
 ```bash
-git clone https://github.com/str3ltsova/KT-1.git
-cd KT-1
+git clone https://github.com/str3ltsova/AvitoContext.git
+cd AvitoContext
 npm ci
 npm run dev
 ```
