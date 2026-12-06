@@ -9,7 +9,7 @@ import { getChatRole, type ChatRole } from "@/lib/chat";
 import { getScreenState, type ScreenState } from "@/lib/screen-state";
 
 type ConnectPageProps = {
-  searchParams: Promise<{ state?: string | string[]; role?: string | string[] }>;
+  searchParams: Promise<{ state?: string | string[]; role?: string | string[]; layout?: string | string[] }>;
 };
 
 const functions = [
@@ -43,21 +43,22 @@ const buttonBase =
   "flex w-full cursor-pointer items-center justify-center rounded-button px-6 text-button font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export default async function ConnectPage({ searchParams }: ConnectPageProps) {
-  const { state: queryState, role: queryRole } = await searchParams;
+  const { state: queryState, role: queryRole, layout } = await searchParams;
   // Основной экран по макету — пояснение сервиса; без параметра показываем его.
   const state = queryState ? getScreenState(queryState) : "empty";
   const role = getChatRole(queryRole);
-  if (state === "success") redirect(`/deal?state=success&role=${role}`);
+  const responsive = layout === "responsive";
+  if (state === "success") redirect(`/deal?state=success&role=${role}${responsive ? "&layout=responsive" : ""}`);
   // seen=1 — вернуться в чат сразу к концу переписки, без повторной анимации сообщений.
   const chatHref = `/chat?state=success&role=${role}&seen=1`;
 
   return (
-    <ScreenPreview pathname="/connect" role={role} state={state}>
+    <ScreenPreview pathname="/connect" responsive={responsive} role={role} state={state}>
       <PhoneFrame>
         <NoWidows>
         <header className="relative z-10 flex-none bg-canvas">
           <StatusBar />
-          <div className="flex h-11 items-center px-gutter md:px-8">
+          <div className="flex h-11 items-center px-gutter @md:px-8">
             <div className="flex flex-1 basis-0 items-center">
               <Link
                 aria-label="Назад в чат"
@@ -79,7 +80,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
         )}
 
         <footer className="flex-none bg-canvas">
-          <div className="mx-auto w-full max-w-xl px-gutter py-2 md:py-4">
+          <div className="mx-auto w-full max-w-xl px-gutter py-2 @md:py-4">
             {state === "loading" ? (
               <button
                 aria-disabled="true"
@@ -92,7 +93,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
             ) : (
               <Link
                 className={`${buttonBase} min-h-13 bg-primary py-4 text-on-primary hover:bg-primary-pressed active:bg-primary-pressed`}
-                href={`/deal?state=success&role=${role}`}
+                href={`/deal?state=success&role=${role}${responsive ? "&layout=responsive" : ""}`}
               >
                 Подключить сервис
               </Link>
@@ -114,8 +115,8 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
 function ExplainerContent({ state }: { state: Exclude<ScreenState, "loading" | "success"> }) {
   return (
     // −2 px сверху: домик в макете на 2 px заходит под шапку.
-    <main className="no-scrollbar -mt-0.5 min-h-0 flex-1 overflow-y-auto px-gutter pb-4 pt-[17px] md:px-8 md:pb-8 md:pt-8 lg:px-12">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] lg:items-start lg:gap-12">
+    <main className="no-scrollbar -mt-0.5 min-h-0 flex-1 overflow-y-auto px-gutter pb-4 pt-[17px] @md:px-8 @md:pb-8 @md:pt-8 @lg:px-12">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 @lg:grid @lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] @lg:items-start @lg:gap-12">
         <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-col gap-3">
           <ConnectHero />
@@ -153,7 +154,7 @@ function ExplainerContent({ state }: { state: Exclude<ScreenState, "loading" | "
         </section>
         </div>
 
-        <section aria-labelledby="about" className="flex min-w-0 flex-col gap-3 lg:rounded-sheet lg:bg-surface lg:p-8">
+        <section aria-labelledby="about" className="flex min-w-0 flex-col gap-3 @lg:rounded-sheet @lg:bg-surface @lg:p-8">
           <h2 className="text-heading-small font-medium" id="about">
             Про Авито Контекст
           </h2>

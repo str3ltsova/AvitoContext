@@ -23,7 +23,7 @@ for (const screen of screens) {
   for (const state of screen.states) {
     for (const width of widths) {
       await page.setViewportSize({ width, height });
-      await page.goto(`${baseUrl}${screen.path}?state=${state}`, { waitUntil: "networkidle" });
+      await page.goto(`${baseUrl}${screen.path}?state=${state}&layout=responsive`, { waitUntil: "networkidle" });
       await page.addStyleTag({
         content:
           '[data-preview-control="role-switcher"]{display:none!important}*{animation:none!important;transition:none!important}',

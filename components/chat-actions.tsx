@@ -10,7 +10,7 @@ export function ChatActions({ role }: { role: ChatRole }) {
   const [feedback, setFeedback] = useState("");
 
   return (
-    <div className="flex flex-col gap-1 md:max-w-xl">
+    <div className="flex flex-col gap-1 @md:max-w-xl">
       <Link
         className="flex min-h-13 w-full cursor-pointer items-center justify-center rounded-button bg-primary px-6 py-4 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:bg-primary-pressed"
         href={`/connect?state=empty&role=${role}`}
