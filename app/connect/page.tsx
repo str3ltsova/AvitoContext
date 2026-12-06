@@ -1,74 +1,194 @@
 import Link from "next/link";
-import { AppNavigation } from "@/components/app-navigation";
-import { getScreenState } from "@/lib/screen-state";
+import { redirect } from "next/navigation";
+import { ConnectHero } from "@/components/connect-hero";
+import { DocIcon, HomeIcon, KeyIcon, MoveIcon } from "@/components/connect-icons";
+import { NoWidows } from "@/components/no-widows";
+import { HomeIndicator, PhoneFrame, StatusBar } from "@/components/phone-frame";
+import { ScreenPreview } from "@/components/screen-preview";
+import { getChatRole, type ChatRole } from "@/lib/chat";
+import { getScreenState, type ScreenState } from "@/lib/screen-state";
 
 type ConnectPageProps = {
-  searchParams: Promise<{ state?: string | string[] }>;
+  searchParams: Promise<{ state?: string | string[]; role?: string | string[] }>;
 };
 
-const benefits = [
-  "Проверить договор и условия аренды",
-  "Подготовить персональный план переезда",
-  "Принять квартиру по описи и получить ключи",
-  "Сохранить контакты дома на случай вопросов",
+const functions = [
+  {
+    title: "1. Договор и документы",
+    text: "Проверим данные участников, согласуем условия и подпишем договор.",
+    tone: "bg-accent-green-subtle",
+    icon: <DocIcon />,
+  },
+  {
+    title: "2. Переезд",
+    text: "Составим план под вашу дату заезда и подготовимся к встрече.",
+    tone: "bg-accent-red-subtle",
+    icon: <MoveIcon />,
+  },
+  {
+    title: "3. Приемка и заселение",
+    text: "Сверим квартиру с описью, оформим акт и подтвердим ключи.",
+    tone: "bg-accent-purple-subtle",
+    icon: <KeyIcon />,
+  },
+  {
+    title: "4. Паспорт дома",
+    text: "Подскажем необходимые контактные данные при проблемах и аварийных случаях.",
+    tone: "bg-accent-sup-blue",
+    icon: <HomeIcon />,
+  },
 ];
 
+const buttonBase =
+  "flex w-full cursor-pointer items-center justify-center rounded-button px-6 text-button font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+
 export default async function ConnectPage({ searchParams }: ConnectPageProps) {
-  const { state: queryState } = await searchParams;
-  const state = getScreenState(queryState);
+  const { state: queryState, role: queryRole } = await searchParams;
+  // Основной экран по макету — пояснение сервиса; без параметра показываем его.
+  const state = queryState ? getScreenState(queryState) : "empty";
+  const role = getChatRole(queryRole);
+  if (state === "success") redirect(`/deal?state=success&role=${role}`);
+  // seen=1 — вернуться в чат сразу к концу переписки, без повторной анимации сообщений.
+  const chatHref = `/chat?state=success&role=${role}&seen=1`;
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <AppNavigation active="О сервисе" hideOnMobile showBottom={false} />
-      <main className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-12 pt-5 md:min-h-[calc(100vh-5rem)] md:flex-row md:items-center md:gap-16 md:px-8 md:pt-0">
-        <div aria-hidden="true" className="mx-auto mb-4 flex size-14 shrink-0 items-center justify-center rounded-pill bg-accent-green-subtle text-display text-success md:mb-6 md:size-40">
-          ✓
+    <ScreenPreview pathname="/connect" role={role} state={state}>
+      <PhoneFrame>
+        <NoWidows>
+        <header className="relative z-10 flex-none bg-canvas">
+          <StatusBar />
+          <div className="flex h-11 items-center px-gutter">
+            <div className="flex flex-1 basis-0 items-center">
+              <Link
+                aria-label="Назад в чат"
+                className="flex size-6 items-center justify-center rounded-control transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                href={chatHref}
+              >
+                <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
+              </Link>
+            </div>
+            <p className="flex-none px-2 text-heading-small font-medium">Авито Контекст</p>
+            <div aria-hidden="true" className="flex-1 basis-0" />
+          </div>
+        </header>
+
+        {state === "loading" ? (
+          <LoadingContent />
+        ) : (
+          <ExplainerContent state={state} />
+        )}
+
+        <footer className="flex-none bg-canvas">
+          <div className="px-gutter py-2">
+            {state === "loading" ? (
+              <button
+                aria-disabled="true"
+                className={`${buttonBase} min-h-13 cursor-default bg-disabled-bg py-4 text-disabled-text`}
+                disabled
+                type="button"
+              >
+                Подключаем…
+              </button>
+            ) : (
+              <Link
+                className={`${buttonBase} min-h-13 bg-primary py-4 text-on-primary hover:bg-primary-pressed active:bg-primary-pressed`}
+                href={`/deal?state=success&role=${role}`}
+              >
+                Подключить сервис
+              </Link>
+            )}
+          </div>
+          <div className="px-gutter pb-1">
+            <Link className={`${buttonBase} min-h-10 py-2 text-ink hover:bg-surface active:bg-surface`} href={chatHref}>
+              Вернуться в чат
+            </Link>
+          </div>
+          <HomeIndicator />
+        </footer>
+        </NoWidows>
+      </PhoneFrame>
+    </ScreenPreview>
+  );
+}
+
+function ExplainerContent({ state }: { state: Exclude<ScreenState, "loading" | "success"> }) {
+  return (
+    // −2 px сверху: домик в макете на 2 px заходит под шапку.
+    <main className="no-scrollbar -mt-0.5 min-h-0 flex-1 overflow-y-auto px-gutter pb-4 pt-[17px]">
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-3">
+          <ConnectHero />
+          <div className="flex flex-col gap-1">
+            <h1 className="text-heading-large font-medium">
+              Аренда недвижимости
+              <br />
+              <span className="whitespace-nowrap">с поддержкой от Авито</span>
+            </h1>
+            <p className="text-caption text-secondary">Оформим аренду с собственником до получения ключей.</p>
+          </div>
         </div>
-        <section className="mx-auto w-full max-w-2xl">
-          {state === "success" ? (
-            <div className="rounded-sheet bg-success-bg p-6 md:p-10" role="status">
-              <p className="text-caption font-semibold uppercase tracking-wide text-success">Готово</p>
-              <h1 className="mt-3 text-display font-semibold">Авито Контекст подключён</h1>
-              <p className="mt-3 text-body text-secondary">Теперь документы, переезд и приёмка квартиры собраны в одном месте.</p>
-              <Link className="mt-7 inline-flex min-h-13 w-full items-center justify-center rounded-sheet bg-primary px-6 text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed sm:w-auto" href="/deal?state=success">Перейти к сделкам</Link>
-              <Link className="mt-3 flex w-fit text-body font-medium text-secondary transition-colors hover:text-brand" href="/chat?state=success">Вернуться в чат</Link>
+
+        <section aria-labelledby="upcoming" className="flex flex-col gap-3">
+          <h2 className="text-heading-small font-medium" id="upcoming">
+            Предстоящие аренды
+          </h2>
+          <div className="flex items-center gap-3">
+            <img
+              alt="Фото квартиры"
+              className="h-14 w-[66px] flex-none rounded-thumb object-cover"
+              height={56}
+              src="/assets/apartment-photo.png"
+              width={66}
+            />
+            <div className="min-w-0 flex-1">
+              <h3 className="truncate text-heading-small font-medium">Однокомнатная квартира</h3>
+              <p className="text-caption text-secondary">
+                Санкт-Петербург, Лесная, 8, кв. 24,
+                <br />
+                38 м², 45 000 ₽ в месяц, заезд 20 ноября
+              </p>
             </div>
-          ) : state === "loading" ? (
-            <div aria-busy="true" className="rounded-sheet bg-surface p-6 text-center md:p-10">
-              <p className="animate-pulse text-title font-semibold">Подключаем сервис…</p>
-              <p aria-live="polite" className="mt-3 text-body text-secondary">Подготавливаем вашу сделку.</p>
-            </div>
-          ) : (
-            <>
-              <p className="text-caption font-semibold uppercase tracking-wide text-brand">Авито Контекст</p>
-              <h1 className="mt-3 text-display font-semibold">Всё важное после выбора квартиры — в одном месте</h1>
-              <p className="mt-4 max-w-xl text-body text-secondary">Поможем арендатору и собственнику пройти договор, переезд и приёмку без бумажной рутины.</p>
-              <ul className="mt-6 space-y-3">
-                {benefits.map((benefit) => (
-                  <li className="flex items-start gap-3 rounded-card bg-surface p-4 text-body" key={benefit}>
-                    <span aria-hidden="true" className="mt-0.5 text-success">✓</span>
-                    {benefit}
-                  </li>
-                ))}
-              </ul>
-              {state === "error" && (
-                <p className="mt-4 rounded-card bg-danger-bg p-4 text-body text-danger" role="alert">
-                  Не получилось подключить сервис. Попробуйте ещё раз.
-                </p>
-              )}
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                <Link className="inline-flex min-h-13 items-center justify-center rounded-sheet bg-primary px-6 text-center text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed" href="/connect?state=success">Подключить Авито Контекст</Link>
-                <Link className="inline-flex min-h-13 items-center justify-center rounded-sheet bg-secondary-action px-6 text-center text-button font-medium text-brand transition-colors hover:bg-secondary-action-pressed" href="/chat?state=success">Вернуться в чат</Link>
-              </div>
-              {state === "empty" && (
-                <p className="mt-4 text-center text-caption text-secondary">
-                  Нажатие показывает учебное подтверждение; настоящее подключение не выполняется.
-                </p>
-              )}
-            </>
-          )}
+          </div>
         </section>
-      </main>
-    </div>
+
+        <section aria-labelledby="about" className="flex flex-col gap-3">
+          <h2 className="text-heading-small font-medium" id="about">
+            Про Авито Контекст
+          </h2>
+          {/* 17 px между функциями — значение из макета */}
+          <ul className="flex flex-col gap-[17px]">
+            {functions.map((item) => (
+              <li className="flex items-start gap-4" key={item.title}>
+                <span className={`flex flex-none items-center rounded-control p-2 ${item.tone}`}>{item.icon}</span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-heading-small font-medium">{item.title}</h3>
+                  <p className="text-caption text-secondary">{item.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {state === "error" && (
+          <p className="rounded-card bg-danger-bg p-4 text-body text-danger" role="alert">
+            Не получилось подключить сервис. Попробуйте ещё раз.
+          </p>
+        )}
+      </div>
+    </main>
+  );
+}
+
+function LoadingContent() {
+  return (
+    <main
+      aria-busy="true"
+      className="flex min-h-0 flex-1 flex-col items-center justify-center px-6 text-center"
+    >
+      <p className="animate-pulse text-heading-small font-medium">Подключаем сервис…</p>
+      <p aria-live="polite" className="mt-2 text-body text-secondary">
+        Подготавливаем вашу сделку.
+      </p>
+    </main>
   );
 }

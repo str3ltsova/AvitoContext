@@ -8,6 +8,7 @@
   --color-primary-pressed: #525252;
   --color-on-primary: #f2f1f0;
   --color-secondary: #646d75;
+  --color-text-support: #64717d;
   --color-secondary-action: #e7efff;
   --color-secondary-action-pressed: #b7cbfd;
   --color-surface: #f2f1f0;
@@ -28,6 +29,11 @@
   --color-accent-red-subtle: #ffedee;
   --color-accent-purple: #965eeb;
   --color-accent-purple-subtle: #f3edfe;
+  --color-accent-sup-blue: #dcf3ff;
+  --color-hero-cyan: #32bdf9;
+  --color-hero-teal: #52ffd1;
+  --color-hero-green: #52e402;
+  --shadow-hero-inset: inset 0 4px 13.6px rgb(255 255 255 / 0.3);
 
   /* Отступы: шкала space/4…space/32. */
   --spacing-1: 0.25rem;
@@ -40,14 +46,20 @@
   --spacing-gutter: 1.125rem;
 
   /* Радиусы: radius/12, radius/16, radius/24, radius/100. */
+  --radius-thumb: 0.5rem;
   --radius-control: 0.75rem;
   --radius-card: 0.75rem;
   --radius-sheet: 1rem;
+  --radius-button: 1rem;
   --radius-large: 1.5rem;
   --radius-pill: 6.25rem;
+  --radius-hero-oval: 3.1875rem;
 
   /* Типографика: caption-s, caption, button-s, button, body, heading-s, heading-l. */
-  --font-sans: Arial, "Helvetica Neue", sans-serif;
+  --font-body: "ABC RUS Schengen A Cyrillic Trial", Arial, sans-serif;
+  --font-heading: "ABC RUS Schengen A Cyrillic Trial Book", Arial, sans-serif;
+  --font-button: "ABC RUS Schengen A Cyrillic Trial Book", Arial, sans-serif;
+  --font-sans: var(--font-body);
   --text-caption-small: 0.5rem;
   --text-caption-small--line-height: 0.75rem;
   --text-caption: 0.75rem;
@@ -128,9 +140,20 @@ body {
   margin: 0;
   background: var(--color-canvas);
   color: var(--color-ink);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: var(--text-body);
   letter-spacing: var(--tracking-ui);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+}
+
+.text-button,
+.text-button-small {
+  font-family: var(--font-button);
 }
 
 * {
@@ -161,4 +184,29 @@ button {
 
 label {
   display: block;
+}
+
+/* Прокрутка внутри «телефона» без видимой полосы. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Поле ввода чата: сбрасываем общие стили input, рамку рисует контейнер. */
+.composer-input {
+  width: auto;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  outline: none;
+}
+
+.footer-chat-icon {
+  mask-image: url("/assets/footer-chat.svg");
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
 }

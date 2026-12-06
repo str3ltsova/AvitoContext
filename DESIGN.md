@@ -4,13 +4,13 @@
 
 UI-кит: [Figma — UI-кит КЧДС / Стрельцова](https://www.figma.com/design/aJRY5PZ9tjIQCv9tEAFNBn/%F0%9F%93%9D-UI-%D0%BA%D0%B8%D1%82-%D0%9A%D0%A7%D0%94%D0%A1---%D0%A1%D1%82%D1%80%D0%B5%D0%BB%D1%8C%D1%86%D0%BE%D0%B2%D0%B0?node-id=2418-8391&m=dev) — доступ на просмотр по ссылке.
 
-Макеты: [чат с приглашением Авито Бота](https://www.figma.com/design/aJRY5PZ9tjIQCv9tEAFNBn/%F0%9F%93%9D-UI-%D0%BA%D0%B8%D1%82-%D0%9A%D0%A7%D0%94%D0%A1---%D0%A1%D1%82%D1%80%D0%B5%D0%BB%D1%8C%D1%86%D0%BE%D0%B2%D0%B0?node-id=2075-23669&m=dev), [пояснение подключения](https://www.figma.com/design/aJRY5PZ9tjIQCv9tEAFNBn/%F0%9F%93%9D-UI-%D0%BA%D0%B8%D1%82-%D0%9A%D0%A7%D0%94%D0%A1---%D0%A1%D1%82%D1%80%D0%B5%D0%BB%D1%8C%D1%86%D0%BE%D0%B2%D0%B0?node-id=2090-7771&m=dev), [список аренд](https://www.figma.com/design/aJRY5PZ9tjIQCv9tEAFNBn/%F0%9F%93%9D-UI-%D0%BA%D0%B8%D1%82-%D0%9A%D0%A7%D0%94%D0%A1---%D0%A1%D1%82%D1%80%D0%B5%D0%BB%D1%8C%D1%86%D0%BE%D0%B2%D0%B0?node-id=2075-21024&m=dev).
+Макеты: [чат с приглашением Авито Бота](https://www.figma.com/design/aJRY5PZ9tjIQCv9tEAFNBn/%F0%9F%93%9D-UI-%D0%BA%D0%B8%D1%82-%D0%9A%D0%A7%D0%94%D0%A1---%D0%A1%D1%82%D1%80%D0%B5%D0%BB%D1%8C%D1%86%D0%BE%D0%B2%D0%B0?node-id=2075-23669&m=dev), [пояснение подключения](https://www.figma.com/design/aJRY5PZ9tjIQCv9tEAFNBn/%F0%9F%93%9D-UI-%D0%BA%D0%B8%D1%82-%D0%9A%D0%A7%D0%94%D0%A1---%D0%A1%D1%82%D1%80%D0%B5%D0%BB%D1%8C%D1%86%D0%BE%D0%B2%D0%B0?node-id=2090-7771&m=dev), [список аренд](https://www.figma.com/design/aJRY5PZ9tjIQCv9tEAFNBn/%F0%9F%93%9D-UI-%D0%BA%D0%B8%D1%82-%D0%9A%D0%A7%D0%94%D0%A1---%D0%A1%D1%82%D1%80%D0%B5%D0%BB%D1%8C%D1%86%D0%BE%D0%B2%D0%B0?node-id=2075-21024&m=dev), [нижняя панель](https://www.figma.com/design/aJRY5PZ9tjIQCv9tEAFNBn/%F0%9F%93%9D-UI-%D0%BA%D0%B8%D1%82-%D0%9A%D0%A7%D0%94%D0%A1---%D0%A1%D1%82%D1%80%D0%B5%D0%BB%D1%8C%D1%86%D0%BE%D0%B2%D0%B0?node-id=2075-21025&m=dev).
 
 Токены перенесены из коллекции переменных «AvitoContext / semantic» в блок `@theme` файла `app/globals.css` (Tailwind v4). В компонентах используются только классы этих токенов.
 
 ### Расхождения с UI-китом и почему они допустимы
 
-- **Шрифт.** В макетах указан ABC RUS Schengen A Cyrillic Trial, но файл шрифта недоступен. В браузере используется системный Arial с запасными `sans-serif`; из-за этого ширина строк может отличаться на несколько пикселей. Размеры, интерлиньяж и трекинг взяты из UI-кита.
+- **Шрифт.** В `@theme` заведены отдельные `--font-body`, `--font-heading` и `--font-button` с семействами ABC RUS Schengen A Cyrillic Trial из UI-кита. Файл шрифта недоступен, поэтому браузер переходит на Arial и `sans-serif`; ширина строк может отличаться на несколько пикселей. Размеры, интерлиньяж, начертания и трекинг взяты из UI-кита.
 - **Имена цветовых токенов.** `--color-on-primary` — это `text/on-accent` из UI-кита, `--color-ink` — `text/primary`, `--color-line` — `bg/surface`. Имена оставлены совместимыми с уже собранными экранами, значения совпадают с UI-китом.
 - **Тени.** В UI-ките тени не вынесены в переменные. `--shadow-card` — локальная тень обзорных карточек; `--shadow-listing` повторяет `drop-shadow` карточки объявления из макета чата (`0 15px 7.25px rgba(0, 0, 0, 0.1)`).
 - **Анимация.** Появление сообщений и кнопок не описано в UI-ките. `--animate-rise` и `--animate-fade` — локальные токены движения; при `prefers-reduced-motion: reduce` анимация отключается.
@@ -28,6 +28,7 @@ UI-кит: [Figma — UI-кит КЧДС / Стрельцова](https://www.fig
 | `--color-brand` | `#335DE9` | `brand/default` |
 | `--color-brand-pressed` | `#244AC7` | `brand/pressed` |
 | `--color-secondary` | `#646D75` | `text/secondary` |
+| `--color-text-support` | `#64717D` | `text/text-support` |
 | `--color-secondary-action` | `#E7EFFF` | `action/secondary/default` |
 | `--color-secondary-action-pressed` | `#B7CBFD` | `action/secondary/pressed` |
 | `--color-surface` | `#F2F1F0` | `bg/surface` |
@@ -48,6 +49,9 @@ UI-кит: [Figma — UI-кит КЧДС / Стрельцова](https://www.fig
 | `--color-accent-red-subtle` | `#FFEDEE` | `accent/red-subtle` |
 | `--color-accent-purple` | `#965EEB` | `accent/purple` |
 | `--color-accent-purple-subtle` | `#F3EDFE` | `accent/purple-subtle` |
+| `--color-hero-cyan` | `#32BDF9` | локальный цвет градиента иллюстрации из Figma |
+| `--color-hero-teal` | `#52FFD1` | локальный цвет градиента иллюстрации из Figma |
+| `--color-hero-green` | `#52E402` | локальный цвет градиента иллюстрации из Figma |
 
 ### Типографика
 
@@ -63,6 +67,9 @@ UI-кит: [Figma — UI-кит КЧДС / Стрельцова](https://www.fig
 | `--text-heading-large` | `28px / 32px` | `heading-l` |
 | `--text-display` | `28px / 32px` | `heading-l` (алиас) |
 | `--tracking-ui` | `-0.01em` | трекинг `-1` во всех стилях |
+| `--font-body` | `ABC RUS Schengen A Cyrillic Trial`, Arial fallback | `type/family/body` |
+| `--font-heading` | `ABC RUS Schengen A Cyrillic Trial Book`, Arial fallback | `type/family/heading` |
+| `--font-button` | `ABC RUS Schengen A Cyrillic Trial Book`, Arial fallback | `type/family/button` |
 
 ### Отступы
 
@@ -84,8 +91,11 @@ UI-кит: [Figma — UI-кит КЧДС / Стрельцова](https://www.fig
 | `--radius-control` | `12px` | `radius/12` |
 | `--radius-card` | `12px` | `radius/12` |
 | `--radius-sheet` | `16px` | `radius/16` |
+| `--radius-button` | `16px` | `radius/16`, `radius/button` |
 | `--radius-large` | `24px` | `radius/24` |
 | `--radius-pill` | `100px` | `radius/100` |
+| `--radius-hero-oval` | `51px` | локальная форма градиентного овала из Figma |
+| `--shadow-hero-inset` | `inset 0 4px 13.6px rgb(255 255 255 / 0.3)` | локальная тень цветных элементов иллюстрации |
 | `--shadow-card` | `0 4px 16px rgb(38 38 38 / 0.06)` | локальная, в UI-ките нет |
 | `--shadow-listing` | `0 15px 7.25px rgb(0 0 0 / 0.1)` | `drop-shadow` карточки объявления |
 
