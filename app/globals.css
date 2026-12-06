@@ -1,59 +1,164 @@
 @import "tailwindcss";
+
 @theme {
- --color-primary: #141414;
- --color-primary-pressed: #525252;
- --color-on-primary: #f2f1f0;
- --color-brand: #335de9;
- --color-brand-pressed: #244ac7;
- --color-secondary: #646d75;
- --color-secondary-action: #e7efff;
- --color-secondary-action-pressed: #b7cbfd;
- --color-surface: #f2f1f0;
- --color-canvas: #ffffff;
- --color-ink: #262626;
- --color-disabled-text: #757575;
- --color-line: #f2f1f0;
- --color-success: #166536;
- --color-success-bg: #f2fff6;
- --color-warning: #ff8d1b;
- --color-warning-bg: #fff5ea;
- --color-danger: #e84b4b;
- --color-danger-bg: #fff6f6;
- --color-disabled-bg: #ececec;
- --color-accent-green: #43bf00;
- --color-accent-green-subtle: #eafccf;
- --color-accent-red: #ff4053;
- --color-accent-red-subtle: #ffedee;
- --color-accent-purple: #965eeb;
- --color-accent-purple-subtle: #f3edfe;
- --spacing-1: 0.25rem;
- --spacing-2: 0.5rem;
- --spacing-3: 0.75rem;
- --spacing-4: 1rem;
- --spacing-5: 1.25rem;
- --spacing-6: 1.5rem;
- --spacing-8: 2rem;
- --radius-control: 0.5rem;
- --radius-small: 0.625rem;
- --radius-card: 0.75rem;
- --radius-sheet: 1rem;
- --radius-large: 1.5rem;
- --radius-xlarge: 1.625rem;
- --radius-pill: 3.1875rem;
- --text-caption-small: 0.5rem;
- --text-caption: 0.75rem;
- --text-button-small: 0.75rem;
- --text-body: 0.875rem;
- --text-button: 1rem;
- --text-heading-small: 1rem;
- --text-title: 1rem;
- --text-heading-large: 1.75rem;
- --text-display: 1.75rem;
- --shadow-card: 0 0.25rem 1rem rgb(38 38 38 / 0.06);
+  /* Цвета: коллекция «AvitoContext / semantic» из UI-кита. */
+  --color-brand: #335de9;
+  --color-brand-pressed: #244ac7;
+  --color-primary: #141414;
+  --color-primary-pressed: #525252;
+  --color-on-primary: #f2f1f0;
+  --color-secondary: #646d75;
+  --color-secondary-action: #e7efff;
+  --color-secondary-action-pressed: #b7cbfd;
+  --color-surface: #f2f1f0;
+  --color-canvas: #ffffff;
+  --color-ink: #262626;
+  --color-disabled-text: #757575;
+  --color-line: #f2f1f0;
+  --color-success: #166536;
+  --color-success-bg: #f2fff6;
+  --color-warning: #ff8d1b;
+  --color-warning-bg: #fff5ea;
+  --color-danger: #e84b4b;
+  --color-danger-bg: #fff6f6;
+  --color-disabled-bg: #ececec;
+  --color-accent-green: #43bf00;
+  --color-accent-green-subtle: #eafccf;
+  --color-accent-red: #ff4053;
+  --color-accent-red-subtle: #ffedee;
+  --color-accent-purple: #965eeb;
+  --color-accent-purple-subtle: #f3edfe;
+
+  /* Отступы: шкала space/4…space/32. */
+  --spacing-1: 0.25rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-8: 2rem;
+  --spacing-gutter: 1.125rem;
+
+  /* Радиусы: radius/12, radius/16, radius/24, radius/100. */
+  --radius-control: 0.75rem;
+  --radius-card: 0.75rem;
+  --radius-sheet: 1rem;
+  --radius-large: 1.5rem;
+  --radius-pill: 6.25rem;
+
+  /* Типографика: caption-s, caption, button-s, button, body, heading-s, heading-l. */
+  --font-sans: Arial, "Helvetica Neue", sans-serif;
+  --text-caption-small: 0.5rem;
+  --text-caption-small--line-height: 0.75rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-button-small: 0.75rem;
+  --text-button-small--line-height: 1.25rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1rem;
+  --text-button: 1rem;
+  --text-button--line-height: 1.25rem;
+  --text-heading-small: 1rem;
+  --text-heading-small--line-height: 1.5rem;
+  --text-title: 1rem;
+  --text-title--line-height: 1.5rem;
+  --text-heading-large: 1.75rem;
+  --text-heading-large--line-height: 2rem;
+  --text-display: 1.75rem;
+  --text-display--line-height: 2rem;
+  --tracking-ui: -0.01em;
+
+  /* Тени: card — локальная для обзорных карточек, listing — из макета чата. */
+  --shadow-card: 0 0.25rem 1rem rgb(38 38 38 / 0.06);
+  --shadow-listing: 0 0.9375rem 0.4531rem rgb(0 0 0 / 0.1);
+
+  /* Появление сообщений и кнопок. */
+  --animate-rise: rise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade: fade 0.3s ease-out both;
 }
-body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: Arial, sans-serif; font-size: var(--text-body); }
-* { box-sizing: border-box; }
-button, input, select, textarea { font: inherit; }
-input, select, textarea { width:100%; border:1px solid var(--color-line); border-radius:var(--radius-control); padding:0.7rem; background:var(--color-surface); }
-a, button { touch-action: manipulation; }
-label { display:block; }
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Задержки для последовательного появления сообщений. */
+.chat-delay-1 {
+  animation-delay: 60ms;
+}
+.chat-delay-2 {
+  animation-delay: 120ms;
+}
+.chat-delay-3 {
+  animation-delay: 180ms;
+}
+.chat-delay-4 {
+  animation-delay: 240ms;
+}
+.chat-delay-5 {
+  animation-delay: 300ms;
+}
+.chat-delay-6 {
+  animation-delay: 360ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise,
+  .animate-fade {
+    animation: none;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  letter-spacing: var(--tracking-ui);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  padding: 0.7rem;
+  background: var(--color-surface);
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+label {
+  display: block;
+}

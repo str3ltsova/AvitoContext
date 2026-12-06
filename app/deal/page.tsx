@@ -30,7 +30,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
 
         {state === "success" ? (
           <>
-            <section aria-label="Предстоящая аренда" className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)]">
+            <section aria-label="Предстоящая аренда" className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)]">
               <article className="overflow-hidden rounded-sheet bg-surface shadow-card">
                 <div className="grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-4 p-4 md:grid-cols-[10rem_minmax(0,1fr)] md:gap-6 md:p-6">
                   <div className="aspect-square overflow-hidden rounded-card">
@@ -58,7 +58,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
                   До подписания вы сможете проверить условия и предложить изменения.
                 </p>
                 <Link
-                  className="mt-6 inline-flex min-h-12 w-full max-w-sm items-center justify-center rounded-pill bg-primary px-6 text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed"
+                  className="mt-6 inline-flex min-h-13 w-full max-w-sm items-center justify-center rounded-sheet bg-primary px-6 text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed"
                   href="#deal-steps"
                 >
                   Оформить договор

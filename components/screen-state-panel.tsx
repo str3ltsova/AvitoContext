@@ -44,7 +44,7 @@ export function ScreenStatePanel({
       <p className="mt-2 max-w-sm text-body text-secondary">{content.detail}</p>
       {state !== "loading" && (
         <Link
-          className="mt-6 inline-flex min-h-12 items-center justify-center rounded-pill bg-primary px-6 text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed"
+          className="mt-6 inline-flex min-h-13 items-center justify-center rounded-sheet bg-primary px-6 text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed"
           href={state === "empty" ? successHref : successHref}
         >
           {state === "error" ? "Попробовать ещё раз" : successLabel}

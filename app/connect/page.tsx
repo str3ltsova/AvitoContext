@@ -30,7 +30,8 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
               <p className="text-caption font-semibold uppercase tracking-wide text-success">Готово</p>
               <h1 className="mt-3 text-display font-semibold">Авито Контекст подключён</h1>
               <p className="mt-3 text-body text-secondary">Теперь документы, переезд и приёмка квартиры собраны в одном месте.</p>
-              <Link className="mt-7 inline-flex min-h-12 w-full items-center justify-center rounded-pill bg-primary px-6 text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed sm:w-auto" href="/deal?state=success">Перейти к сделкам</Link>
+              <Link className="mt-7 inline-flex min-h-13 w-full items-center justify-center rounded-sheet bg-primary px-6 text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed sm:w-auto" href="/deal?state=success">Перейти к сделкам</Link>
+              <Link className="mt-3 flex w-fit text-body font-medium text-secondary transition-colors hover:text-brand" href="/chat?state=success">Вернуться в чат</Link>
             </div>
           ) : state === "loading" ? (
             <div aria-busy="true" className="rounded-sheet bg-surface p-6 text-center md:p-10">
@@ -56,8 +57,8 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
                 </p>
               )}
               <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                <Link className="inline-flex min-h-12 items-center justify-center rounded-pill bg-primary px-6 text-center text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed" href="/connect?state=success">Подключить Авито Контекст</Link>
-                <Link className="inline-flex min-h-12 items-center justify-center rounded-pill bg-secondary-action px-6 text-center text-button font-medium text-brand transition-colors hover:bg-secondary-action-pressed" href="/chat?state=success">Вернуться в чат</Link>
+                <Link className="inline-flex min-h-13 items-center justify-center rounded-sheet bg-primary px-6 text-center text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed" href="/connect?state=success">Подключить Авито Контекст</Link>
+                <Link className="inline-flex min-h-13 items-center justify-center rounded-sheet bg-secondary-action px-6 text-center text-button font-medium text-brand transition-colors hover:bg-secondary-action-pressed" href="/chat?state=success">Вернуться в чат</Link>
               </div>
               {state === "empty" && (
                 <p className="mt-4 text-center text-caption text-secondary">
