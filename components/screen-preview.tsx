@@ -8,7 +8,7 @@ import type { ScreenState } from "@/lib/screen-state";
 const PHONE_WIDTH = 402;
 const PHONE_HEIGHT = 874;
 
-/** Keeps one fixed 402 × 874 design frame and scales it to the available viewport. */
+/** Preserves the 402 × 874 Figma frame, scaling it uniformly to fit narrower or shorter viewports. */
 export function ScreenPreview({
   children,
   pathname,
@@ -38,7 +38,7 @@ export function ScreenPreview({
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-surface">
-      <div className="z-30 flex-none" ref={switcherRef}>
+      <div className="z-30 flex-none" data-preview-control="role-switcher" ref={switcherRef}>
         <RoleSwitcher pathname={pathname} role={role} state={state} />
       </div>
       <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden px-2">
