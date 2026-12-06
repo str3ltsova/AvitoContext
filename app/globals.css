@@ -1,25 +1,57 @@
 @import "tailwindcss";
 @theme {
- --color-primary: #a5422b;
- --color-primary-hover: #86351f;
- --color-on-primary: #ffffff;
- --color-surface: #ffffff;
- --color-canvas: #f7f5f2;
- --color-muted: #eee9e2;
- --color-line: #d8d1c8;
- --color-ink: #25231f;
- --color-secondary: #625b52;
- --color-danger: #a52121;
- --color-success: #276445;
- --radius-control: 0.65rem;
- --radius-card: 1.1rem;
- --text-display: clamp(2rem, 5vw, 3.6rem);
- --text-title: 1.5rem;
- --text-body: 1rem;
- --text-caption: 0.875rem;
- --shadow-card: 0 5px 25px rgb(37 35 31 / 0.05);
+ --color-primary: #141414;
+ --color-primary-pressed: #525252;
+ --color-on-primary: #f2f1f0;
+ --color-brand: #335de9;
+ --color-brand-pressed: #244ac7;
+ --color-secondary: #646d75;
+ --color-secondary-action: #e7efff;
+ --color-secondary-action-pressed: #b7cbfd;
+ --color-surface: #f2f1f0;
+ --color-canvas: #ffffff;
+ --color-ink: #262626;
+ --color-disabled-text: #757575;
+ --color-line: #f2f1f0;
+ --color-success: #166536;
+ --color-success-bg: #f2fff6;
+ --color-warning: #ff8d1b;
+ --color-warning-bg: #fff5ea;
+ --color-danger: #e84b4b;
+ --color-danger-bg: #fff6f6;
+ --color-disabled-bg: #ececec;
+ --color-accent-green: #43bf00;
+ --color-accent-green-subtle: #eafccf;
+ --color-accent-red: #ff4053;
+ --color-accent-red-subtle: #ffedee;
+ --color-accent-purple: #965eeb;
+ --color-accent-purple-subtle: #f3edfe;
+ --spacing-1: 0.25rem;
+ --spacing-2: 0.5rem;
+ --spacing-3: 0.75rem;
+ --spacing-4: 1rem;
+ --spacing-5: 1.25rem;
+ --spacing-6: 1.5rem;
+ --spacing-8: 2rem;
+ --radius-control: 0.5rem;
+ --radius-small: 0.625rem;
+ --radius-card: 0.75rem;
+ --radius-sheet: 1rem;
+ --radius-large: 1.5rem;
+ --radius-xlarge: 1.625rem;
+ --radius-pill: 3.1875rem;
+ --text-caption-small: 0.5rem;
+ --text-caption: 0.75rem;
+ --text-button-small: 0.75rem;
+ --text-body: 0.875rem;
+ --text-button: 1rem;
+ --text-heading-small: 1rem;
+ --text-title: 1rem;
+ --text-heading-large: 1.75rem;
+ --text-display: 1.75rem;
+ --shadow-card: 0 0.25rem 1rem rgb(38 38 38 / 0.06);
 }
-body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: Arial, sans-serif; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-ink); font-family: Arial, sans-serif; font-size: var(--text-body); }
 * { box-sizing: border-box; }
 button, input, select, textarea { font: inherit; }
 input, select, textarea { width:100%; border:1px solid var(--color-line); border-radius:var(--radius-control); padding:0.7rem; background:var(--color-surface); }
