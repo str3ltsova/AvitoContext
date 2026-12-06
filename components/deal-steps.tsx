@@ -12,6 +12,13 @@ const statusClasses: Record<DealStageStatus, string> = {
   upcoming: "text-secondary",
 };
 
+function formatDue(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Invalid Date"
+    : date.toLocaleDateString("ru-RU");
+}
+
 export function DealSteps({ stages }: { stages: DealStage[] }) {
   return (
     <section aria-label="Четыре функции" className="mt-10">
@@ -31,7 +38,7 @@ export function DealSteps({ stages }: { stages: DealStage[] }) {
               </p>
               <p className="mt-3 text-body text-secondary">{stage.summary}</p>
               <p className="mt-auto pt-4 text-caption text-secondary">
-                Когда: <span>{stage.due}</span>
+                Когда: <span>{formatDue(stage.due)}</span>
               </p>
             </article>
           </li>
