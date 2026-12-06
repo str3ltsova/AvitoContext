@@ -1,7 +1,7 @@
-/** Макетная область смартфона всегда имеет размер 402 × 874 до масштабирования превью. */
+/** Контент занимает ширину и высоту приложения; на широких экранах это уже не рамка смартфона. */
 export function PhoneFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="relative flex h-[874px] w-[402px] flex-none flex-col overflow-hidden bg-canvas md:rounded-large md:shadow-card">
+    <div className="relative flex h-full w-full min-w-0 flex-col overflow-hidden bg-canvas">
       {children}
     </div>
   );
@@ -10,7 +10,7 @@ export function PhoneFrame({ children }: { children: React.ReactNode }) {
 /** Строка системного статуса (время и значки) — 44 px. */
 export function StatusBar() {
   return (
-    <div className="flex h-11 flex-none items-center justify-between px-gutter">
+    <div className="flex h-11 flex-none items-center justify-between px-gutter md:hidden">
       <p className="text-body font-semibold">21:35</p>
       <img
         alt=""
@@ -26,7 +26,7 @@ export function StatusBar() {
 
 export function HomeIndicator() {
   return (
-    <div className="relative h-[22px] flex-none bg-canvas">
+    <div className="relative h-[22px] flex-none bg-canvas md:hidden">
       <span
         aria-hidden="true"
         className="absolute bottom-2 left-1/2 h-[5px] w-[131px] -translate-x-1/2 rounded-pill bg-ink opacity-90"

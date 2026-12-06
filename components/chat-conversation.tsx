@@ -107,7 +107,7 @@ function MessageRow({
 
   return (
     <div
-      className={`flex items-end px-gutter ${first ? "pb-1 pt-2" : "pb-2 pt-1"} ${
+      className={`flex items-end px-gutter ${outgoing ? "md:justify-end" : ""} ${first ? "pb-1 pt-2" : "pb-2 pt-1"} ${
         animate ? "animate-rise" : ""
       }`}
     >
@@ -141,7 +141,7 @@ function BotMessage({ animate }: { animate: boolean }) {
         width={40}
       />
 
-      <div className="min-w-0 max-w-[274px] flex-1 rounded-card bg-accent-green-subtle p-5">
+      <div className="min-w-0 max-w-[274px] flex-1 rounded-card bg-accent-green-subtle p-5 md:max-w-[760px] md:p-6">
         <p className="text-caption text-accent-green">Авито Бот</p>
         <h2 className="mt-1 text-heading-small font-medium">Вы договорились об аренде!</h2>
 

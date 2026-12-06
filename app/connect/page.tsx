@@ -57,7 +57,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
         <NoWidows>
         <header className="relative z-10 flex-none bg-canvas">
           <StatusBar />
-          <div className="flex h-11 items-center px-gutter">
+          <div className="flex h-11 items-center px-gutter md:px-8">
             <div className="flex flex-1 basis-0 items-center">
               <Link
                 aria-label="Назад в чат"
@@ -79,7 +79,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
         )}
 
         <footer className="flex-none bg-canvas">
-          <div className="px-gutter py-2">
+          <div className="mx-auto w-full max-w-xl px-gutter py-2 md:py-4">
             {state === "loading" ? (
               <button
                 aria-disabled="true"
@@ -98,7 +98,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
               </Link>
             )}
           </div>
-          <div className="px-gutter pb-1">
+          <div className="mx-auto w-full max-w-xl px-gutter pb-1">
             <Link className={`${buttonBase} min-h-10 py-2 text-ink hover:bg-surface active:bg-surface`} href={chatHref}>
               Вернуться в чат
             </Link>
@@ -114,8 +114,9 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
 function ExplainerContent({ state }: { state: Exclude<ScreenState, "loading" | "success"> }) {
   return (
     // −2 px сверху: домик в макете на 2 px заходит под шапку.
-    <main className="no-scrollbar -mt-0.5 min-h-0 flex-1 overflow-y-auto px-gutter pb-4 pt-[17px]">
-      <div className="flex flex-col gap-6">
+    <main className="no-scrollbar -mt-0.5 min-h-0 flex-1 overflow-y-auto px-gutter pb-4 pt-[17px] md:px-8 md:pb-8 md:pt-8 lg:px-12">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)] lg:items-start lg:gap-12">
+        <div className="flex min-w-0 flex-col gap-6">
         <div className="flex flex-col gap-3">
           <ConnectHero />
           <div className="flex flex-col gap-1">
@@ -150,8 +151,9 @@ function ExplainerContent({ state }: { state: Exclude<ScreenState, "loading" | "
             </div>
           </div>
         </section>
+        </div>
 
-        <section aria-labelledby="about" className="flex flex-col gap-3">
+        <section aria-labelledby="about" className="flex min-w-0 flex-col gap-3 lg:rounded-sheet lg:bg-surface lg:p-8">
           <h2 className="text-heading-small font-medium" id="about">
             Про Авито Контекст
           </h2>

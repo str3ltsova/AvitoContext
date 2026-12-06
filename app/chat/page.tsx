@@ -41,7 +41,7 @@ export default async function ChatPage({ searchParams }: ChatPageProps) {
 function ConversationHeader({ counterpart }: { counterpart: Counterpart }) {
   return (
     <header className="relative z-10 flex-none bg-canvas">
-      <div className="flex h-11 items-center justify-between px-gutter">
+      <div className="flex h-11 items-center justify-between px-gutter md:hidden">
         <p className="text-body font-semibold">21:35</p>
         <img
           alt=""
@@ -53,7 +53,7 @@ function ConversationHeader({ counterpart }: { counterpart: Counterpart }) {
         />
       </div>
 
-      <div className="flex h-11 items-center justify-between gap-2 px-gutter mb-1">
+      <div className="flex h-11 items-center justify-between gap-2 px-gutter mb-1 md:px-8">
         <button
           aria-label="Вернуться к арендам"
           className="flex size-6 cursor-pointer items-center justify-center rounded-control transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -87,7 +87,7 @@ function ConversationHeader({ counterpart }: { counterpart: Counterpart }) {
       </div>
 
       <div className="border-t border-line">
-        <div className="flex items-center justify-between gap-2 rounded-card bg-canvas px-gutter py-2 shadow-listing">
+        <div className="flex items-center justify-between gap-2 rounded-card bg-canvas px-gutter py-2 shadow-listing md:mx-8 md:my-2 md:rounded-sheet md:px-6">
           <div className="min-w-0">
             <p className="truncate text-heading-small font-medium">Однокомнатная квартира</p>
             <p className="text-caption text-secondary">
@@ -98,7 +98,7 @@ function ConversationHeader({ counterpart }: { counterpart: Counterpart }) {
           </div>
           <img
             alt="Фото квартиры"
-            className="h-[63px] w-[86px] flex-none rounded-card object-cover"
+            className="h-[63px] w-[86px] flex-none rounded-card object-cover md:h-20 md:w-28"
             height={63}
             src="/assets/apartment-photo.png"
             width={86}
@@ -114,7 +114,7 @@ function LoadingMessages() {
     <main
       aria-busy="true"
       aria-label="Загрузка переписки"
-      className="min-h-0 flex-1 overflow-y-auto px-gutter py-3"
+          className="min-h-0 flex-1 overflow-y-auto px-gutter py-3 md:px-8 md:py-6"
     >
       <div className="flex flex-col gap-3">
         <div className="ml-auto h-16 w-4/5 animate-pulse rounded-card bg-secondary-action" />

@@ -24,7 +24,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
         <NoWidows>
           <StatusBar />
           <header className="flex-none bg-canvas">
-            <div className="flex h-11 items-center justify-between px-gutter">
+            <div className="flex h-11 items-center justify-between px-gutter md:px-8">
               <Link
                 aria-label="О сервисе Авито Контекст"
                 className="flex h-11 items-center gap-2 pr-3 text-body font-medium"
@@ -35,7 +35,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
               </Link>
               <span aria-hidden="true" className="text-title leading-none text-secondary">•••</span>
             </div>
-            <div className="px-gutter pb-3 pt-2">
+            <div className="px-gutter pb-3 pt-2 md:px-8 md:pb-6 md:pt-4 lg:px-12">
               <h1 className="text-heading-large font-medium">Предстоящие аренды</h1>
               <p className="mt-2 text-body text-secondary">
                 Проверьте данные перед составлением договора
@@ -43,12 +43,13 @@ export default async function DealPage({ searchParams }: DealPageProps) {
             </div>
           </header>
 
-          <main className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-gutter pb-2 pt-5">
+          <main className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-gutter pb-2 pt-5 md:px-8 md:pt-8 lg:px-12">
             {state === "success" ? (
               <>
+                <div className="mx-auto w-full max-w-7xl lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] lg:items-stretch lg:gap-8 xl:gap-12">
                 <article
                   aria-label="Предстоящая аренда"
-                  className="flex items-center gap-3 rounded-sheet bg-surface py-[23px] pl-[17px] pr-[3px]"
+                  className="flex items-center gap-3 rounded-sheet bg-surface py-[23px] pl-[17px] pr-[3px] md:px-6 lg:py-8"
                 >
                   <img
                     alt="Интерьер однокомнатной квартиры"
@@ -70,7 +71,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
                   </div>
                 </article>
 
-                <section className="flex min-h-[260px] flex-col items-center justify-center px-6 text-center">
+                <section className="flex min-h-[260px] flex-col items-center justify-center px-6 text-center md:min-h-[320px] lg:min-h-0 lg:rounded-sheet lg:bg-surface lg:px-10 lg:py-12">
                   <img
                     alt=""
                     aria-hidden="true"
@@ -87,6 +88,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
                     вы сможете проверить условия и предложить изменения.
                   </p>
                 </section>
+                </div>
               </>
             ) : (
               <ScreenStatePanel
@@ -98,7 +100,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
           </main>
 
           <footer className="flex-none bg-canvas">
-            <div className="px-gutter pb-2 pt-2">
+            <div className="mx-auto w-full max-w-7xl px-gutter pb-2 pt-2 md:px-8 md:pb-4 md:pt-4 lg:px-12">
               <Link
                 className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 py-4 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed"
                 href={chatHref}

@@ -58,7 +58,7 @@ export function ChatThread({
       className="no-scrollbar min-h-0 flex-1 overflow-y-auto pb-3 pt-2"
       ref={scrollRef}
     >
-      <div ref={contentRef}>{children}</div>
+      <div className="mx-auto w-full max-w-5xl" ref={contentRef}>{children}</div>
     </main>
   );
 }
