@@ -12,6 +12,8 @@ export type Deal = {
   id: string;
   apartment: string;
   district: string;
+  rentLabel: string;
+  moveIn: string;
   tenant: string;
   landlord: string;
   nextStep: string;
@@ -21,8 +23,10 @@ export type Deal = {
 // Учебные обезличенные данные: без телефонов, email и точного адреса.
 export const deal: Deal = {
   id: "deal-spb-001",
-  apartment: "2-комнатная квартира, 54 м²",
-  district: "Санкт-Петербург, Петроградская сторона",
+  apartment: "Однокомнатная квартира",
+  district: "Санкт-Петербург · Петроградский район · 38 м²",
+  rentLabel: "45 000 ₽ в месяц",
+  moveIn: "20 ноября",
   tenant: "Арендатор",
   landlord: "Собственник",
   nextStep: "Проверить данные и условия договора",
