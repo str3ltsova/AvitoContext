@@ -4,9 +4,9 @@
 
 - Node.js 24 LTS (`>=24 <25`, см. `.nvmrc`), npm.
 - Next.js 16.4.6, App Router, React 19.2.0, TypeScript 5.9.3.
-- Tailwind CSS 4.1.17 через `@theme` в `app/globals.css`.
+- Tailwind CSS 4.3.5 (в `package.json` `^4.1.17`) через `@theme` в `app/globals.css`.
 - shadcn/ui-подобный `Button` на Radix Slot 1.2.3, `class-variance-authority` 0.7.1.
-- Тесты: Vitest 4, Playwright 1.56.1.
+- Тесты: Vitest 4.1.12, Playwright 1.65.0.
 
 ## Команды
 
