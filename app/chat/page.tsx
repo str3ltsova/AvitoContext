@@ -93,7 +93,7 @@ function ConversationHeader() {
 function ConversationMessages() {
   return (
     <main aria-label="Переписка" className="flex-1 px-gutter py-3">
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-4">
         <OutgoingMessage
           delay="chat-delay-1"
           text="Вопросов не осталось, меня все устраивает в данном варианте."
