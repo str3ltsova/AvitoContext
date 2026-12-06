@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
+
 export const metadata: Metadata = {
-  title: "Учебный продукт",
-  description: "Курс технической грамотности",
+  title: "Авито Контекст — сделка",
+  description: "Договор, переезд, приёмка и паспорт дома для арендатора.",
 };
+
 export default function RootLayout({
   children,
 }: {
