@@ -12,18 +12,19 @@ type ChatPageProps = {
     role?: string | string[];
     seen?: string | string[];
     layout?: string | string[];
+    account?: string | string[];
   }>;
 };
 
 export default async function ChatPage({ searchParams }: ChatPageProps) {
-  const { state: queryState, role: queryRole, seen, layout } = await searchParams;
+  const { state: queryState, role: queryRole, seen, layout, account } = await searchParams;
   const state = getScreenState(queryState);
   const role = getChatRole(queryRole);
 
   return (
-    <ScreenPreview pathname="/chat" responsive={layout === "responsive"} role={role} state={state}>
+    <ScreenPreview pathname="/chat" responsive={layout === "responsive"} role={role} state={state} showRoleSwitcher={account !== "1"}>
       <PhoneFrame>
-          <ConversationHeader counterpart={counterparts[role]} />
+          <ConversationHeader counterpart={counterparts[role]} role={role} accountMode={account === "1"} />
 
           {state === "success" ? (
             <ChatConversation instant={seen === "1"} key={role} role={role} />
@@ -39,7 +40,7 @@ export default async function ChatPage({ searchParams }: ChatPageProps) {
   );
 }
 
-function ConversationHeader({ counterpart }: { counterpart: Counterpart }) {
+function ConversationHeader({ counterpart, role, accountMode }: { counterpart: Counterpart; role: ChatRole; accountMode: boolean }) {
   return (
     <header className="relative z-10 flex-none bg-canvas">
       <div className="flex h-11 items-center justify-between px-gutter @md:hidden">
@@ -55,13 +56,13 @@ function ConversationHeader({ counterpart }: { counterpart: Counterpart }) {
       </div>
 
       <div className="flex h-11 items-center justify-between gap-2 px-gutter mb-1 @md:px-8">
-        <button
-          aria-label="Вернуться к арендам"
+        <Link
+          aria-label="Назад к списку чатов"
           className="flex size-6 cursor-pointer items-center justify-center rounded-control transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          type="button"
+          href={`/chats?role=${role}${accountMode ? "&account=1" : ""}`}
         >
           <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
-        </button>
+        </Link>
 
         <div className="flex min-w-0 flex-1 flex-col items-center">
           <h1 className="truncate text-heading-small font-medium">{counterpart.name}</h1>
@@ -92,7 +93,7 @@ function ConversationHeader({ counterpart }: { counterpart: Counterpart }) {
           <div className="min-w-0">
             <p className="truncate text-heading-small font-medium">Однокомнатная квартира</p>
             <p className="text-caption text-secondary">
-              Санкт-Петербург, Лесная, 8, кв. 24,
+              Санкт-Петербург · Петроградский район,
               <br />
               38 м², 45 000 ₽ в месяц
             </p>

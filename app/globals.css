@@ -128,6 +128,15 @@
 .chat-delay-6 {
   animation-delay: 360ms;
 }
+.chat-reply-delay {
+  animation-delay: 500ms;
+}
+.chat-bot-delay {
+  animation-delay: 1700ms;
+}
+.chat-actions-delay {
+  animation-delay: 1880ms;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .animate-rise,
@@ -180,6 +189,20 @@ textarea {
 a,
 button {
   touch-action: manipulation;
+}
+
+button:not(:disabled) {
+  transition: transform 120ms ease, background-color 120ms ease, color 120ms ease;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
 }
 
 label {

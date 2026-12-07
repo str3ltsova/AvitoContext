@@ -1,6 +1,3 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import { ChatActions } from "@/components/chat-actions";
 import { ChatThread } from "@/components/chat-thread";
 import { NoWidows } from "@/components/no-widows";
@@ -11,48 +8,27 @@ import {
   type ChatRole,
 } from "@/lib/chat";
 
-/** Короткие паузы сохраняют ощущение живого чата без долгого ожидания. */
-const REPLY_DELAY_MS = 500;
-const BOT_DELAY_MS = 1200;
-
 const lastMessageId = chatGroups[chatGroups.length - 1].messages.at(-1)!.id;
 
 /**
- * Переписка. История показывается сразу, затем по очереди приходят:
- * 1) последнее сообщение («Спасибо, Игорь! Квартиру снимаю…»),
- * 2) ещё через 1,2 секунды — сообщение Авито Бота с кнопками.
- * `instant` — показать всё сразу (например, при возврате с экрана подключения).
+ * Переписка. Последнее сообщение и блок Авито Бота появляются CSS-анимацией,
+ * поэтому последовательность работает и до гидратации клиентского JavaScript.
+ * `instant` показывает всё сразу при возврате с экрана подключения.
  */
 export function ChatConversation({ instant, role }: { instant: boolean; role: ChatRole }) {
-  const [stage, setStage] = useState(instant ? 2 : 0);
-
-  useEffect(() => {
-    if (instant) return;
-    const reply = window.setTimeout(() => setStage(1), REPLY_DELAY_MS);
-    const bot = window.setTimeout(() => setStage(2), REPLY_DELAY_MS + BOT_DELAY_MS);
-    return () => {
-      window.clearTimeout(reply);
-      window.clearTimeout(bot);
-    };
-  }, [instant]);
-
   return (
     <NoWidows>
       <ChatThread label="Переписка">
         <div className="flex flex-col gap-4">
         {chatGroups.map((group) => {
-          const messages = group.messages.filter(
-            (message) => message.id !== lastMessageId || stage >= 1,
-          );
-          if (messages.length === 0) return null;
-
           return (
             <section className="flex flex-col items-center gap-2" key={group.id}>
               <p className="text-caption text-secondary">{group.label}</p>
               <div className="flex w-full flex-col gap-1">
-                {messages.map((message, index) => (
+                {group.messages.map((message, index) => (
                   <MessageRow
                     animate={!instant && message.id === lastMessageId}
+                    delayed={!instant && message.id === lastMessageId}
                     first={index === 0}
                     key={message.id}
                     message={message}
@@ -64,14 +40,10 @@ export function ChatConversation({ instant, role }: { instant: boolean; role: Ch
           );
         })}
 
-        {stage >= 2 && (
-          <>
-            <BotMessage animate={!instant} />
-            <div className={`px-gutter ${instant ? "" : "animate-rise chat-delay-3"}`}>
-              <ChatActions role={role} />
-            </div>
-          </>
-        )}
+        <BotMessage animate={!instant} />
+        <div className={`px-gutter ${instant ? "" : "animate-rise chat-actions-delay"}`}>
+          <ChatActions role={role} />
+        </div>
         </div>
       </ChatThread>
     </NoWidows>
@@ -84,11 +56,13 @@ export function ChatConversation({ instant, role }: { instant: boolean; role: Ch
  */
 function MessageRow({
   animate,
+  delayed,
   first,
   message,
   outgoing,
 }: {
   animate: boolean;
+  delayed: boolean;
   first: boolean;
   message: ChatMessage;
   outgoing: boolean;
@@ -108,7 +82,7 @@ function MessageRow({
   return (
     <div
       className={`flex items-end px-gutter ${outgoing ? "@md:justify-end" : ""} ${first ? "pb-1 pt-2" : "pb-2 pt-1"} ${
-        animate ? "animate-rise" : ""
+        animate ? `animate-rise ${delayed ? "chat-reply-delay" : ""}` : ""
       }`}
     >
       {outgoing ? (
@@ -132,7 +106,7 @@ function MessageRow({
 
 function BotMessage({ animate }: { animate: boolean }) {
   return (
-    <div className={`flex items-end gap-2 px-gutter ${animate ? "animate-rise" : ""}`}>
+    <div className={`flex items-end gap-2 px-gutter ${animate ? "animate-rise chat-bot-delay" : ""}`}>
       <img
         alt="Авито Бот"
         className="mb-auto mt-2 h-[36px] w-10 flex-none"

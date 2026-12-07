@@ -1,5 +1,3 @@
-"use client";
-
 import { cloneElement, isValidElement, type ReactNode } from "react";
 
 const shortPreposition = /(^|[^\p{L}\p{N}])(в|к|с|у|о|об|от|до|по|на|за|из|под|над|для|без|при|про|во|ко|со)\s+(?=\S)/giu;

@@ -9,18 +9,22 @@ export function ScreenPreview({
   responsive = false,
   role,
   state,
+  showRoleSwitcher = true,
 }: {
   children: React.ReactNode;
   pathname: string;
   responsive?: boolean;
   role: ChatRole;
   state: ScreenState;
+  showRoleSwitcher?: boolean;
 }) {
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-surface">
-      <div className="z-30 flex-none" data-preview-control="role-switcher">
-        <RoleSwitcher pathname={pathname} role={role} state={state} />
-      </div>
+      {showRoleSwitcher && (
+        <div className="z-30 flex-none" data-preview-control="role-switcher">
+          <RoleSwitcher pathname={pathname} role={role} state={state} />
+        </div>
+      )}
       <div className={`flex min-h-0 flex-1 justify-center overflow-hidden ${responsive ? "p-0 md:p-4 lg:p-6" : "p-2 md:p-4"}`}>
         <div
           className={

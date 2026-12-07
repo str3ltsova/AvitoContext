@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HomeIcon } from "@/components/connect-icons";
+import { AppFooter } from "@/components/app-footer";
 import { NoWidows } from "@/components/no-widows";
 import { HomeIndicator, PhoneFrame, StatusBar } from "@/components/phone-frame";
 import { ScreenPreview } from "@/components/screen-preview";
@@ -7,19 +7,20 @@ import { ScreenStatePanel } from "@/components/screen-state-panel";
 import { getChatRole } from "@/lib/chat";
 import { deal } from "@/lib/deal";
 import { getScreenState } from "@/lib/screen-state";
+import { DatabaseDealsPanel } from "@/components/database-deals-panel";
 
 type DealPageProps = {
-  searchParams: Promise<{ state?: string | string[]; role?: string | string[]; layout?: string | string[] }>;
+  searchParams: Promise<{ state?: string | string[]; role?: string | string[]; layout?: string | string[]; mode?: string | string[]; account?: string | string[] }>;
 };
 
 export default async function DealPage({ searchParams }: DealPageProps) {
-  const { state: queryState, role: queryRole, layout } = await searchParams;
+  const { state: queryState, role: queryRole, layout, mode, account } = await searchParams;
   const state = getScreenState(queryState);
   const role = getChatRole(queryRole);
   const chatHref = `/chat?state=success&role=${role}`;
 
   return (
-    <ScreenPreview pathname="/deal" responsive={layout === "responsive"} role={role} state={state}>
+    <ScreenPreview pathname="/deal" responsive={layout === "responsive"} role={role} state={state} showRoleSwitcher={account !== "1"}>
       <PhoneFrame>
         <NoWidows>
           <StatusBar />
@@ -33,7 +34,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
                 <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
                 Авито
               </Link>
-              <span aria-hidden="true" className="text-title leading-none text-secondary">•••</span>
+              <Link aria-label="Войти в Авито Контекст" className="text-title leading-none text-secondary" href="/auth">•••</Link>
             </div>
             <div className="px-gutter pb-3 pt-2 @md:px-8 @md:pb-6 @md:pt-4 @lg:px-12">
               <h1 className="text-heading-large font-medium">Предстоящие аренды</h1>
@@ -44,7 +45,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
           </header>
 
           <main className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-gutter pb-2 pt-5 @md:px-8 @md:pt-8 @lg:px-12">
-            {state === "success" ? (
+            {(Array.isArray(mode) ? mode[0] : mode) === "database" ? <DatabaseDealsPanel /> : state === "success" ? (
               <>
                 <div className="mx-auto w-full max-w-7xl @lg:grid @lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] @lg:items-stretch @lg:gap-8 @xl:gap-12">
                 <article
@@ -64,9 +65,9 @@ export default async function DealPage({ searchParams }: DealPageProps) {
                     </span>
                     <h2 className="truncate text-heading-small font-medium">{deal.apartment}</h2>
                     <p className="text-caption text-secondary">
-                      Санкт-Петербург, Лесная, 8, кв. 24,
+                      Санкт-Петербург · Петроградский район,
                       <br />
-                      38 м², 45 000 ₽ в месяц, заезд 20 ноября
+                      38 м², 45 000 ₽ в месяц, заезд 20 ноября
                     </p>
                   </div>
                 </article>
@@ -108,59 +109,11 @@ export default async function DealPage({ searchParams }: DealPageProps) {
                 Оформить договор
               </Link>
             </div>
-            <PrimaryNavigation role={role} />
+            <AppFooter active="deals" accountMode={account === "1"} role={role} />
             <HomeIndicator />
           </footer>
         </NoWidows>
         </PhoneFrame>
     </ScreenPreview>
-  );
-}
-
-function PrimaryNavigation({ role }: { role: "tenant" | "landlord" }) {
-  return (
-    <nav aria-label="Разделы сервиса" className="grid h-[92px] grid-cols-4 items-start border-t border-line px-2 pt-2">
-      <Link
-        aria-current="page"
-        className="flex flex-col items-center gap-2 text-caption text-brand"
-        href={`/deal?state=success&role=${role}`}
-      >
-        <span className="flex h-11 w-[60px] items-center justify-center rounded-sheet bg-secondary-action px-4 py-2">
-          <HomeIcon />
-        </span>
-        Сделки
-      </Link>
-      <button
-        aria-disabled="true"
-        className="flex flex-col items-center gap-2 text-caption text-secondary"
-        disabled
-        type="button"
-      >
-        <span className="flex h-11 w-[60px] items-center justify-center rounded-sheet px-4 py-2">
-          <img alt="" aria-hidden="true" className="block" src="/assets/footer-documents.svg" />
-        </span>
-        Документы
-      </button>
-      <button
-        aria-disabled="true"
-        className="flex flex-col items-center gap-2 text-caption text-secondary"
-        disabled
-        type="button"
-      >
-        <span className="flex h-11 w-[60px] items-center justify-center rounded-sheet px-4 py-2">
-          <img alt="" aria-hidden="true" className="block" src="/assets/footer-plan.svg" />
-        </span>
-        План
-      </button>
-      <Link
-        className="group flex flex-col items-center gap-2 text-caption text-secondary transition-colors hover:text-brand active:text-brand"
-        href={`/chat?state=success&role=${role}`}
-      >
-        <span className="flex h-11 w-[60px] items-center justify-center rounded-sheet px-4 py-2 transition-colors group-active:bg-secondary-action">
-          <span aria-hidden="true" className="footer-chat-icon size-7 bg-secondary group-active:bg-brand" />
-        </span>
-        Чат
-      </Link>
-    </nav>
   );
 }

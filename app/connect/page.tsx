@@ -145,7 +145,7 @@ function ExplainerContent({ state }: { state: Exclude<ScreenState, "loading" | "
             <div className="min-w-0 flex-1">
               <h3 className="truncate text-heading-small font-medium">Однокомнатная квартира</h3>
               <p className="text-caption text-secondary">
-                Санкт-Петербург, Лесная, 8, кв. 24,
+                Санкт-Петербург · Петроградский район,
                 <br />
                 38 м², 45 000 ₽ в месяц, заезд 20 ноября
               </p>

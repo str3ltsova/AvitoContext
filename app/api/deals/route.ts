@@ -1,0 +1,102 @@
+import { NextRequest, NextResponse } from "next/server";
+import { databaseErrorMessage } from "@/lib/supabase/api-response";
+import { getRequestSupabase } from "@/lib/supabase/request";
+
+type DealInput = {
+  apartment?: unknown;
+  district?: unknown;
+  rent_amount?: unknown;
+  move_in?: unknown;
+  landlord_id?: unknown;
+  current_stage?: unknown;
+  status?: unknown;
+};
+
+async function getIdentity(request: NextRequest) {
+  const auth = getRequestSupabase(request);
+  if (!auth) return { response: NextResponse.json({ error: "Войдите в аккаунт." }, { status: 401 }) };
+
+  const { data: userData, error: userError } = await auth.client.auth.getUser(auth.token);
+  if (userError || !userData.user) {
+    return { response: NextResponse.json({ error: "Сессия истекла. Войдите снова." }, { status: 401 }) };
+  }
+
+  const { data: profile, error: profileError } = await auth.client
+    .from("profiles")
+    .select("id, role")
+    .eq("id", userData.user.id)
+    .maybeSingle();
+
+  if (profileError || !profile) {
+    return { response: NextResponse.json({ error: "Профиль не найден." }, { status: 403 }) };
+  }
+  if (profile.role !== "tenant" && profile.role !== "landlord") {
+    return { response: NextResponse.json({ error: "Для этого аккаунта ещё не назначена роль участника сделки." }, { status: 403 }) };
+  }
+
+  return { ...auth, user: userData.user, profile };
+}
+
+export async function GET(request: NextRequest) {
+  const identity = await getIdentity(request);
+  if ("response" in identity) return identity.response;
+
+  const column = identity.profile.role === "tenant" ? "tenant_id" : "landlord_id";
+  const { data, error } = await identity.client
+    .from("deals")
+    .select("id, tenant_id, landlord_id, apartment, district, rent_amount, move_in, current_stage, status, created_at, updated_at")
+    .eq(column, identity.user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) return NextResponse.json({ error: databaseErrorMessage(error.message, "load") }, { status: 500 });
+  return NextResponse.json({ deals: data ?? [], role: identity.profile.role });
+}
+
+export async function POST(request: NextRequest) {
+  const identity = await getIdentity(request);
+  if ("response" in identity) return identity.response;
+  if (identity.profile.role !== "tenant") {
+    return NextResponse.json({ error: "Создать сделку может арендатор." }, { status: 403 });
+  }
+
+  let input: DealInput;
+  try {
+    input = (await request.json()) as DealInput;
+  } catch {
+    return NextResponse.json({ error: "Проверьте формат отправленных данных." }, { status: 400 });
+  }
+
+  const apartment = typeof input.apartment === "string" ? input.apartment.trim() : "";
+  const district = typeof input.district === "string" ? input.district.trim() : "";
+  const rent = Number(input.rent_amount);
+  const moveIn = typeof input.move_in === "string" ? input.move_in : "";
+  const landlordId = typeof input.landlord_id === "string" ? input.landlord_id : "";
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  if (apartment.length < 3 || apartment.length > 120 || district.length < 2 || district.length > 120) {
+    return NextResponse.json({ error: "Проверьте название объекта и район." }, { status: 400 });
+  }
+  if (!Number.isFinite(rent) || rent < 1 || rent > 100_000_000) {
+    return NextResponse.json({ error: "Укажите сумму аренды от 1 до 100 000 000 ₽." }, { status: 400 });
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(moveIn) || !uuidPattern.test(landlordId)) {
+    return NextResponse.json({ error: "Укажите дату заезда и профиль арендодателя." }, { status: 400 });
+  }
+
+  const { data, error } = await identity.client
+    .from("deals")
+    .insert({
+      tenant_id: identity.user.id,
+      landlord_id: landlordId,
+      apartment,
+      district,
+      rent_amount: rent,
+      move_in: moveIn,
+      current_stage: input.current_stage ?? "contract",
+      status: input.status ?? "upcoming",
+    })
+    .select("id")
+    .single();
+
+  if (error) return NextResponse.json({ error: databaseErrorMessage(error.message) }, { status: 400 });
+  return NextResponse.json({ id: data.id }, { status: 201 });
+}
