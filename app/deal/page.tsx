@@ -8,44 +8,52 @@ import { getChatRole } from "@/lib/chat";
 import { deal } from "@/lib/deal";
 import { getScreenState } from "@/lib/screen-state";
 import { DatabaseDealsPanel } from "@/components/database-deals-panel";
+import { DealOverflowMenu } from "@/components/deal-overflow-menu";
+import { DealDeleteButton } from "@/components/deal-delete-button";
 
 type DealPageProps = {
-  searchParams: Promise<{ state?: string | string[]; role?: string | string[]; layout?: string | string[]; mode?: string | string[]; account?: string | string[] }>;
+  searchParams: Promise<{ state?: string | string[]; role?: string | string[]; layout?: string | string[]; mode?: string | string[]; account?: string | string[]; edit?: string | string[] }>;
 };
 
 export default async function DealPage({ searchParams }: DealPageProps) {
-  const { state: queryState, role: queryRole, layout, mode, account } = await searchParams;
+  const { state: queryState, role: queryRole, layout, mode, account, edit } = await searchParams;
   const state = getScreenState(queryState);
   const role = getChatRole(queryRole);
-  const chatHref = `/chat?state=success&role=${role}`;
+  const accountMode = account === "1";
+  const databaseMode = accountMode || (Array.isArray(mode) ? mode[0] : mode) === "database";
+  const accountQuery = accountMode ? "&account=1" : "";
+  const modeQuery = databaseMode ? "&mode=database" : "";
+  const layoutQuery = layout === "responsive" ? "&layout=responsive" : "";
+  const returnHref = `/deal?state=success&role=${role}${modeQuery}${accountQuery}${layoutQuery}`;
+  const editId = Array.isArray(edit) ? edit[0] : edit;
+  const isEditing = Boolean(editId);
+  const chatHref = `/chat?state=success&role=${role}${accountQuery}`;
 
   return (
-    <ScreenPreview pathname="/deal" responsive={layout === "responsive"} role={role} state={state} showRoleSwitcher={account !== "1"}>
+    <ScreenPreview responsive={layout === "responsive"}>
       <PhoneFrame>
         <NoWidows>
           <StatusBar />
           <header className="flex-none bg-canvas">
             <div className="flex h-11 items-center justify-between px-gutter @md:px-8">
               <Link
-                aria-label="О сервисе Авито Контекст"
+                aria-label={isEditing ? "Вернуться к аренде" : "О сервисе Авито Контекст"}
                 className="flex h-11 items-center gap-2 pr-3 text-body font-medium"
-                href={`/connect?state=empty&role=${role}`}
+                href={isEditing ? returnHref : `/connect?state=empty&role=${role}${accountQuery}`}
               >
                 <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
-                Авито
+                {isEditing ? "Предстоящие аренды" : "Авито"}
               </Link>
-              <Link aria-label="Войти в Авито Контекст" className="text-title leading-none text-secondary" href="/auth">•••</Link>
+              {isEditing && editId && editId !== "new" ? <DealDeleteButton dealId={editId} returnHref={returnHref} /> : !isEditing && <DealOverflowMenu accountMode={accountMode} />}
             </div>
             <div className="px-gutter pb-3 pt-2 @md:px-8 @md:pb-6 @md:pt-4 @lg:px-12">
-              <h1 className="text-heading-large font-medium">Предстоящие аренды</h1>
-              <p className="mt-2 text-body text-secondary">
-                Проверьте данные перед составлением договора
-              </p>
+              <h1 className="text-heading-large font-medium">{isEditing ? "Изменить сделку" : "Предстоящие аренды"}</h1>
+              {!isEditing && <p className="mt-2 text-body text-secondary">{accountMode ? "Ваш объект и условия аренды" : "Проверьте данные перед составлением договора"}</p>}
             </div>
           </header>
 
-          <main className="no-scrollbar min-h-0 flex-1 overflow-y-auto px-gutter pb-2 pt-5 @md:px-8 @md:pt-8 @lg:px-12">
-            {(Array.isArray(mode) ? mode[0] : mode) === "database" ? <DatabaseDealsPanel /> : state === "success" ? (
+          <main className={`no-scrollbar min-h-0 flex-1 overflow-y-auto px-gutter pb-2 @md:px-8 @lg:px-12 ${isEditing ? "pt-3 @md:pt-6" : "pt-5 @md:pt-8"}`}>
+            {isEditing ? <DatabaseDealsPanel editId={editId} editorBaseHref={returnHref} returnHref={returnHref} /> : databaseMode ? <><DatabaseDealsPanel editorBaseHref={returnHref} returnHref={returnHref} /><PreparationPanel /></> : state === "success" ? (
               <>
                 <div className="mx-auto w-full max-w-7xl @lg:grid @lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] @lg:items-stretch @lg:gap-8 @xl:gap-12">
                 <article
@@ -72,23 +80,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
                   </div>
                 </article>
 
-                <section className="flex min-h-[260px] flex-col items-center justify-center px-6 text-center @md:min-h-[320px] @lg:min-h-0 @lg:rounded-sheet @lg:bg-surface @lg:px-10 @lg:py-12">
-                  <img
-                    alt=""
-                    aria-hidden="true"
-                    className="size-[52px]"
-                    height={52}
-                    src="/assets/document-contract.png"
-                    width={52}
-                  />
-                  <h2 className="mt-2 max-w-[253px] text-heading-large font-medium">
-                    Подготовьте договор вместе
-                  </h2>
-                  <p className="mt-2 max-w-[297px] text-caption text-secondary">
-                    Пришлите ссылку арендодателю и заполните необходимые сведения. До подписания
-                    вы сможете проверить условия и предложить изменения.
-                  </p>
-                </section>
+                <PreparationPanel />
                 </div>
               </>
             ) : (
@@ -101,19 +93,35 @@ export default async function DealPage({ searchParams }: DealPageProps) {
           </main>
 
           <footer className="flex-none bg-canvas">
-            <div className="mx-auto w-full max-w-7xl px-gutter pb-2 pt-2 @md:px-8 @md:pb-4 @md:pt-4 @lg:px-12">
-              <Link
-                className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 py-4 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed"
-                href={chatHref}
-              >
-                Оформить договор
-              </Link>
-            </div>
-            <AppFooter active="deals" accountMode={account === "1"} role={role} />
+            {isEditing ? (
+              <div className="mx-auto grid w-full max-w-7xl gap-2 px-gutter pb-2 pt-3 @md:px-8 @md:pb-4 @lg:px-12">
+                <button className="min-h-13 rounded-button bg-primary px-6 py-3 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed" form="deal-editor-form" type="submit">Сохранить изменения</button>
+                <Link className="flex min-h-13 items-center justify-center rounded-button bg-secondary-action px-6 py-3 text-button font-medium text-brand transition-colors hover:bg-secondary-action-pressed" href={returnHref}>Отменить редактирование</Link>
+              </div>
+            ) : (
+              <>
+                <div className="mx-auto w-full max-w-7xl px-gutter pb-2 pt-2 @md:px-8 @md:pb-4 @md:pt-4 @lg:px-12">
+                  <Link className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 py-4 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed" href={chatHref}>Оформить договор</Link>
+                </div>
+                <AppFooter active="deals" accountMode={accountMode} role={role} />
+              </>
+            )}
             <HomeIndicator />
           </footer>
         </NoWidows>
         </PhoneFrame>
     </ScreenPreview>
+  );
+}
+
+function PreparationPanel() {
+  return (
+    <section className="mx-auto flex min-h-[260px] w-full max-w-7xl flex-col items-center justify-center px-6 text-center @md:min-h-[320px] @lg:min-h-0 @lg:rounded-sheet @lg:bg-surface @lg:px-10 @lg:py-12">
+      <img alt="" aria-hidden="true" className="size-[52px]" height={52} src="/assets/podgotovka.svg" width={52} />
+      <h2 className="mt-2 max-w-[253px] text-heading-large font-medium">Подготовьте договор вместе</h2>
+      <p className="mt-2 max-w-[297px] text-caption text-secondary">
+        Пришлите ссылку арендодателю и заполните необходимые сведения. До подписания вы сможете проверить условия и предложить изменения.
+      </p>
+    </section>
   );
 }

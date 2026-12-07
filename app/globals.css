@@ -68,7 +68,7 @@
   --text-button-small--line-height: 1.25rem;
   --text-body: 0.875rem;
   --text-body--line-height: 1rem;
-  --text-button: 1rem;
+  --text-button: 0.875rem;
   --text-button--line-height: 1.25rem;
   --text-heading-small: 1rem;
   --text-heading-small--line-height: 1.5rem;
@@ -229,6 +229,13 @@ label {
 
 .footer-chat-icon {
   mask-image: url("/assets/footer-chat.svg");
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+
+.footer-home-icon {
+  mask-image: url("/assets/footer-home.svg");
   mask-position: center;
   mask-repeat: no-repeat;
   mask-size: 100% 100%;

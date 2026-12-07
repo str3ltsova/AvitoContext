@@ -3,7 +3,6 @@ import { AppFooter } from "@/components/app-footer";
 import { HomeIndicator, PhoneFrame, StatusBar } from "@/components/phone-frame";
 import { ScreenPreview } from "@/components/screen-preview";
 import { counterparts, getChatRole } from "@/lib/chat";
-import { getScreenState } from "@/lib/screen-state";
 
 type ChatsPageProps = {
   searchParams: Promise<{
@@ -15,20 +14,15 @@ type ChatsPageProps = {
 };
 
 export default async function ChatsPage({ searchParams }: ChatsPageProps) {
-  const { role: queryRole, state: queryState, layout, account } = await searchParams;
+  const { role: queryRole, layout, account } = await searchParams;
   const role = getChatRole(queryRole);
-  const state = getScreenState(queryState);
   const counterpart = counterparts[role];
   const otherRole = role === "tenant" ? "Арендодатель" : "Арендатор";
   const accountMode = account === "1";
 
   return (
     <ScreenPreview
-      pathname="/chats"
       responsive={layout === "responsive"}
-      role={role}
-      state={state}
-      showRoleSwitcher={!accountMode}
     >
       <PhoneFrame>
         <StatusBar />

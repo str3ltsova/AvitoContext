@@ -30,7 +30,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Название объекта должно содержать от 3 до 120 символов." }, { status: 400 });
   }
   if ("district" in changes && (typeof changes.district !== "string" || changes.district.trim().length < 2 || changes.district.trim().length > 120)) {
-    return NextResponse.json({ error: "Укажите район длиной от 2 до 120 символов." }, { status: 400 });
+    return NextResponse.json({ error: "Укажите адрес длиной от 2 до 120 символов." }, { status: 400 });
   }
   if ("rent_amount" in changes && (typeof changes.rent_amount !== "number" || !Number.isFinite(changes.rent_amount) || changes.rent_amount < 1 || changes.rent_amount > 100_000_000)) {
     return NextResponse.json({ error: "Укажите сумму аренды от 1 до 100 000 000 ₽." }, { status: 400 });

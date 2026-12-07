@@ -9,7 +9,7 @@ import { getChatRole, type ChatRole } from "@/lib/chat";
 import { getScreenState, type ScreenState } from "@/lib/screen-state";
 
 type ConnectPageProps = {
-  searchParams: Promise<{ state?: string | string[]; role?: string | string[]; layout?: string | string[] }>;
+  searchParams: Promise<{ state?: string | string[]; role?: string | string[]; layout?: string | string[]; account?: string | string[] }>;
 };
 
 const functions = [
@@ -43,17 +43,20 @@ const buttonBase =
   "flex w-full cursor-pointer items-center justify-center rounded-button px-6 text-button font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
 export default async function ConnectPage({ searchParams }: ConnectPageProps) {
-  const { state: queryState, role: queryRole, layout } = await searchParams;
+  const { state: queryState, role: queryRole, layout, account } = await searchParams;
   // Основной экран по макету — пояснение сервиса; без параметра показываем его.
   const state = queryState ? getScreenState(queryState) : "empty";
   const role = getChatRole(queryRole);
   const responsive = layout === "responsive";
-  if (state === "success") redirect(`/deal?state=success&role=${role}${responsive ? "&layout=responsive" : ""}`);
+  const accountMode = account === "1";
+  const accountQuery = accountMode ? "&account=1" : "";
+  const dealHref = `/deal?state=success&role=${role}${accountMode ? "&mode=database&account=1" : ""}${responsive ? "&layout=responsive" : ""}`;
+  if (state === "success") redirect(dealHref);
   // seen=1 — вернуться в чат сразу к концу переписки, без повторной анимации сообщений.
-  const chatHref = `/chat?state=success&role=${role}&seen=1`;
+  const chatHref = `/chat?state=success&role=${role}&seen=1${accountQuery}`;
 
   return (
-    <ScreenPreview pathname="/connect" responsive={responsive} role={role} state={state}>
+    <ScreenPreview responsive={responsive}>
       <PhoneFrame>
         <NoWidows>
         <header className="relative z-10 flex-none bg-canvas">
@@ -93,14 +96,14 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
             ) : (
               <Link
                 className={`${buttonBase} min-h-13 bg-primary py-4 text-on-primary hover:bg-primary-pressed active:bg-primary-pressed`}
-                href={`/deal?state=success&role=${role}${responsive ? "&layout=responsive" : ""}`}
+                href={dealHref}
               >
                 Подключить сервис
               </Link>
             )}
           </div>
           <div className="mx-auto w-full max-w-xl px-gutter pb-1">
-            <Link className={`${buttonBase} min-h-10 py-2 text-ink hover:bg-surface active:bg-surface`} href={chatHref}>
+            <Link className={`${buttonBase} min-h-13 bg-secondary-action py-3 text-brand hover:bg-secondary-action-pressed active:bg-secondary-action-pressed`} href={chatHref}>
               Вернуться в чат
             </Link>
           </div>

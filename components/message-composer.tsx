@@ -8,7 +8,7 @@ export function MessageComposer() {
 
   return (
     <div className="flex-none bg-canvas">
-      <div className="mx-auto w-full max-w-5xl px-gutter pb-3 pt-2 @md:px-8 @md:pb-5 @md:pt-4">
+      <div className="mx-auto w-full max-w-5xl px-gutter pb-3 pt-0 @md:px-8 @md:pb-5 @md:pt-4">
         <div className="flex h-12 items-center gap-3 rounded-large border border-line px-3 focus-within:border-secondary">
           <img alt="" className="size-6 flex-none" height={24} src="/assets/icon-chat.svg" width={24} />
           <input

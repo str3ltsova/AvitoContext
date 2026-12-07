@@ -72,10 +72,10 @@ export function LoginForm({ initialSignup, initialMessage }: { initialSignup: bo
         <input autoComplete={signup ? "new-password" : "current-password"} minLength={8} name="password" required type="password" />
       </label>
       {message && <p aria-live="polite" className="rounded-card bg-danger-bg p-3 text-caption text-danger">{message}</p>}
-      <button className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 text-on-primary transition-colors active:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60" disabled={busy} style={{ fontFamily: "var(--font-button)", fontSize: "16px", lineHeight: "20px" }} type="submit">
+      <button className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 text-button font-medium text-on-primary transition-colors active:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60" disabled={busy} type="submit">
         {busy ? "Подождите…" : signup ? "Создать аккаунт арендатора" : "Войти"}
       </button>
-      <Link aria-current={signup ? "page" : undefined} className="flex min-h-13 w-full items-center justify-center rounded-button bg-secondary-action text-brand transition-colors hover:bg-secondary-action-pressed active:bg-secondary-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href={signup ? "/auth" : "/auth?mode=signup"} style={{ fontFamily: "var(--font-button)", fontSize: "16px", lineHeight: "20px" }}>
+      <Link aria-current={signup ? "page" : undefined} className="flex min-h-13 w-full items-center justify-center rounded-button bg-secondary-action text-button font-medium text-brand transition-colors hover:bg-secondary-action-pressed active:bg-secondary-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href={signup ? "/auth" : "/auth?mode=signup"}>
         {signup ? "Уже есть аккаунт? Войти" : "Создать аккаунт"}
       </Link>
       <p className="text-caption text-secondary">Новый аккаунт автоматически получает роль арендатора. Роль арендодателя назначается администратором и не выбирается в форме.</p>

@@ -15,7 +15,7 @@ const lastMessageId = chatGroups[chatGroups.length - 1].messages.at(-1)!.id;
  * поэтому последовательность работает и до гидратации клиентского JavaScript.
  * `instant` показывает всё сразу при возврате с экрана подключения.
  */
-export function ChatConversation({ instant, role }: { instant: boolean; role: ChatRole }) {
+export function ChatConversation({ instant, role, accountMode = false }: { instant: boolean; role: ChatRole; accountMode?: boolean }) {
   return (
     <NoWidows>
       <ChatThread label="Переписка">
@@ -42,7 +42,7 @@ export function ChatConversation({ instant, role }: { instant: boolean; role: Ch
 
         <BotMessage animate={!instant} />
         <div className={`px-gutter ${instant ? "" : "animate-rise chat-actions-delay"}`}>
-          <ChatActions role={role} />
+          <ChatActions accountMode={accountMode} role={role} />
         </div>
         </div>
       </ChatThread>
@@ -69,7 +69,7 @@ function MessageRow({
 }) {
   const bubble = (
     <div
-      className={`min-w-0 flex-1 rounded-card p-5 text-body ${
+      className={`min-w-0 flex-1 rounded-card p-5 text-body leading-5 ${
         outgoing ? "bg-secondary-action" : "bg-surface"
       }`}
     >
@@ -119,7 +119,7 @@ function BotMessage({ animate }: { animate: boolean }) {
         <p className="text-caption text-accent-green">Авито Бот</p>
         <h2 className="mt-1 text-heading-small font-medium">Вы договорились об аренде!</h2>
 
-        <div className="mt-1 text-caption text-ink">
+        <div className="mt-1 text-body leading-5 text-ink">
           <p>
             У данного объекта статус «Квартира проверена». Это значит, что квартира
             соответствует действительности и вам доступно подключение сервиса «Авито

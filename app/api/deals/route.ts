@@ -7,7 +7,6 @@ type DealInput = {
   district?: unknown;
   rent_amount?: unknown;
   move_in?: unknown;
-  landlord_id?: unknown;
   current_stage?: unknown;
   status?: unknown;
 };
@@ -70,17 +69,28 @@ export async function POST(request: NextRequest) {
   const district = typeof input.district === "string" ? input.district.trim() : "";
   const rent = Number(input.rent_amount);
   const moveIn = typeof input.move_in === "string" ? input.move_in : "";
-  const landlordId = typeof input.landlord_id === "string" ? input.landlord_id : "";
-  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   if (apartment.length < 3 || apartment.length > 120 || district.length < 2 || district.length > 120) {
-    return NextResponse.json({ error: "Проверьте название объекта и район." }, { status: 400 });
+    return NextResponse.json({ error: "Проверьте название и адрес квартиры." }, { status: 400 });
   }
   if (!Number.isFinite(rent) || rent < 1 || rent > 100_000_000) {
     return NextResponse.json({ error: "Укажите сумму аренды от 1 до 100 000 000 ₽." }, { status: 400 });
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(moveIn) || !uuidPattern.test(landlordId)) {
-    return NextResponse.json({ error: "Укажите дату заезда и профиль арендодателя." }, { status: 400 });
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(moveIn)) {
+    return NextResponse.json({ error: "Укажите дату заезда." }, { status: 400 });
   }
+
+  const { data: linkedDeals, error: linkedDealsError } = await identity.client
+    .from("deals")
+    .select("landlord_id")
+    .eq("tenant_id", identity.user.id);
+  if (linkedDealsError) return NextResponse.json({ error: databaseErrorMessage(linkedDealsError.message, "load") }, { status: 500 });
+  const linkedLandlords = [...new Set((linkedDeals ?? []).map((deal) => deal.landlord_id))];
+  let landlordId = linkedLandlords.length === 1 ? linkedLandlords[0] : null;
+  if (!landlordId && linkedLandlords.length === 0) {
+    const { data, error } = await identity.client.rpc("kt3_unique_landlord_id");
+    if (!error) landlordId = data;
+  }
+  if (!landlordId) return NextResponse.json({ error: "Не удалось однозначно определить арендодателя для этой сделки." }, { status: 409 });
 
   const { data, error } = await identity.client
     .from("deals")

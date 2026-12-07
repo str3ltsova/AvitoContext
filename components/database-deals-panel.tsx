@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { deal as sampleDeal } from "@/lib/deal";
 
 type DealRow = {
   id: string;
@@ -15,18 +16,37 @@ type DealRow = {
   current_stage: string;
   status: string;
 };
-type DealForm = Pick<DealRow, "apartment" | "district" | "rent_amount" | "move_in" | "landlord_id" | "current_stage" | "status">;
-const blank: DealForm = { apartment: "", district: "", rent_amount: 45000, move_in: "", landlord_id: "", current_stage: "contract", status: "upcoming" };
+type DealForm = Pick<DealRow, "apartment" | "rent_amount" | "move_in" | "current_stage" | "status"> & { cityDistrict: string; streetAddress: string; floor: string; area: string };
+const blank: DealForm = { apartment: "", cityDistrict: "", streetAddress: "", floor: "", area: "", rent_amount: 45000, move_in: "", current_stage: "contract", status: "upcoming" };
+const fieldClassName = "min-h-11 w-full rounded-pill bg-surface px-4 text-body text-ink outline-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
+const stageLabels: Record<string, string> = { contract: "Подготовка договора", move: "Подготовка к переезду", acceptance: "Приёмка квартиры", house: "Паспорт дома" };
+const statusLabels: Record<string, string> = { upcoming: "Предстоящая аренда", active: "Идёт аренда", completed: "Аренда завершена", cancelled: "Аренда отменена" };
+const sampleForm: DealForm = { apartment: sampleDeal.apartment, cityDistrict: "Санкт-Петербург, Петроградский район", streetAddress: "Большая Пушкарская, дом 12, кв. 34", floor: "5", area: "38", rent_amount: 45000, move_in: "2026-11-20", current_stage: "contract", status: "upcoming" };
 
-export function DatabaseDealsPanel() {
+function parseAddress(value: string) {
+  const [version, cityDistrict, streetAddress, floor, area] = value.split("|");
+  if (version === "v2") return { cityDistrict, streetAddress, floor, area };
+  return { cityDistrict: value.startsWith("Санкт-Петербург") ? value : `Санкт-Петербург, ${value}`, streetAddress: "", floor: "5", area: "38" };
+}
+
+function serializeAddress(form: DealForm) {
+  return `v2|${form.cityDistrict.trim().replaceAll("|", " ")}|${form.streetAddress.trim().replaceAll("|", " ")}|${form.floor}|${form.area}`;
+}
+
+function formatMoveIn(value: string) {
+  return new Date(`${value}T12:00:00`).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
+}
+
+export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref }: { editId?: string; editorBaseHref: string; returnHref: string }) {
   const router = useRouter();
+  const initializedEditor = useRef("");
+  const saveInFlight = useRef(false);
   const [deals, setDeals] = useState<DealRow[]>([]);
   const [role, setRole] = useState<"tenant" | "landlord" | null>(null);
-  const [form, setForm] = useState<DealForm>(blank);
-  const [editing, setEditing] = useState("");
+  const [form, setForm] = useState<DealForm>(editId === "new" ? sampleForm : blank);
+  const editing = editId ?? "";
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
-  const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -39,10 +59,8 @@ export function DatabaseDealsPanel() {
       if (!response.ok) throw new Error(result.error ?? "Не удалось загрузить сделки.");
       setDeals(result.deals);
       setRole(result.role);
-      setLoadFailed(false);
       setMessage("");
     } catch (error) {
-      setLoadFailed(true);
       setMessage(error instanceof Error ? error.message : "Не удалось загрузить данные.");
     } finally {
       setLoading(false);
@@ -51,105 +69,111 @@ export function DatabaseDealsPanel() {
 
   useEffect(() => { void load(); }, [load]);
 
+  useEffect(() => {
+    if (!editing) {
+      initializedEditor.current = "";
+      setForm(blank);
+      return;
+    }
+    if (editing === "new") {
+      if (initializedEditor.current !== editing) {
+        initializedEditor.current = editing;
+        setForm(sampleForm);
+      }
+      return;
+    }
+    const selected = deals.find((deal) => deal.id === editing);
+    if (selected && initializedEditor.current !== editing) {
+      initializedEditor.current = editing;
+      setForm({ apartment: selected.apartment, ...parseAddress(selected.district), rent_amount: Number(selected.rent_amount), move_in: selected.move_in, current_stage: selected.current_stage, status: selected.status });
+    }
+  }, [deals, editing]);
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (saveInFlight.current) return;
+    saveInFlight.current = true;
     setMessage("");
     setBusy(true);
     try {
       const { data: { session } } = await getSupabaseBrowserClient().auth.getSession();
       if (!session) { router.replace("/auth"); return; }
-      const response = await fetch(editing ? `/api/deals/${editing}` : "/api/deals", {
-        method: editing ? "PATCH" : "POST",
+      const updatingExistingDeal = Boolean(editing) && editing !== "new";
+      const response = await fetch(updatingExistingDeal ? `/api/deals/${editing}` : "/api/deals", {
+        method: updatingExistingDeal ? "PATCH" : "POST",
         headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ apartment: form.apartment, district: serializeAddress(form), rent_amount: form.rent_amount, move_in: form.move_in, current_stage: form.current_stage, status: form.status }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Не удалось сохранить сделку.");
-      setForm(blank);
-      setEditing("");
       await load();
+      router.replace(returnHref);
+      router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Не удалось сохранить данные.");
     } finally {
+      saveInFlight.current = false;
       setBusy(false);
     }
   }
 
-  async function remove(id: string) {
-    setMessage("");
-    try {
-      const { data: { session } } = await getSupabaseBrowserClient().auth.getSession();
-      if (!session) { router.replace("/auth"); return; }
-      const response = await fetch(`/api/deals/${id}`, { method: "DELETE", headers: { Authorization: `Bearer ${session.access_token}` } });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error ?? "Не удалось удалить сделку.");
-      await load();
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Не удалось удалить сделку.");
-    }
-  }
-
-  async function signOut() {
-    await getSupabaseBrowserClient().auth.signOut();
-    router.replace("/auth");
-    router.refresh();
-  }
-
-  function edit(deal: DealRow) {
-    setEditing(deal.id);
-    setForm({ apartment: deal.apartment, district: deal.district, rent_amount: Number(deal.rent_amount), move_in: deal.move_in, landlord_id: deal.landlord_id, current_stage: deal.current_stage, status: deal.status });
-    setMessage("");
+  function openEditor(deal?: DealRow) {
+    router.push(`${editorBaseHref}&edit=${encodeURIComponent(deal?.id ?? "new")}`);
   }
 
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-sheet bg-surface p-5 @md:p-8">
-      <header className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-caption text-brand">Данные из Supabase</p>
-          <h2 className="mt-1 text-heading-small font-medium">Предстоящие аренды</h2>
-          {role && <p className="mt-1 text-caption text-secondary">Вы вошли как {role === "tenant" ? "арендатор" : "арендодатель"}</p>}
-        </div>
-        <button className="rounded-button bg-canvas px-4 py-2 text-caption text-secondary" onClick={signOut} type="button">Выйти</button>
-      </header>
-
-      {loading ? <p aria-live="polite" className="py-10 text-center text-caption text-secondary">Загружаем данные…</p> : deals.length === 0 ? (
-        <p className="my-5 rounded-card bg-canvas px-4 py-6 text-center text-caption text-secondary">В базе пока нет сделок для вашего аккаунта.</p>
-      ) : (
-        <ul className="mt-5 grid gap-3">
-          {deals.map((deal) => (
-            <li className="rounded-card bg-canvas p-4" key={deal.id}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <h3 className="font-medium">{deal.apartment}</h3>
-                  <p className="mt-1 text-caption text-secondary">{deal.district} · {Number(deal.rent_amount).toLocaleString("ru-RU")} ₽ · заезд {deal.move_in}</p>
-                  <p className="mt-1 text-caption text-secondary">Этап: {deal.current_stage} · статус: {deal.status}</p>
-                </div>
-                <div className="flex gap-2">
-                  <button className="rounded-control bg-secondary-action px-3 py-2 text-caption text-brand" onClick={() => edit(deal)} type="button">Изменить</button>
-                  <button className="rounded-control bg-danger-bg px-3 py-2 text-caption text-danger" onClick={() => void remove(deal.id)} type="button">Удалить</button>
-                </div>
+    <section className="mx-auto w-full max-w-7xl">
+      {editing ? (
+        loading ? <p aria-live="polite" className="py-10 text-center text-caption text-secondary">Загружаем сделку…</p> : editId !== "new" && !deals.some((deal) => deal.id === editing) ? (
+          <p aria-live="polite" className="rounded-card bg-surface p-5 text-caption text-secondary">Не удалось найти эту сделку в вашем аккаунте.</p>
+        ) : (
+          <form className="grid gap-4 @md:grid-cols-2" id="deal-editor-form" onSubmit={save}>
+            <label className="grid gap-1 text-caption">Название<input className={`${fieldClassName} mt-1`} maxLength={120} minLength={3} onChange={(e) => setForm({ ...form, apartment: e.target.value })} required value={form.apartment} /></label>
+            <label className="grid gap-1 text-caption">Город и район<input className={fieldClassName} maxLength={44} minLength={2} onChange={(e) => setForm({ ...form, cityDistrict: e.target.value })} placeholder="Санкт-Петербург, Петроградский район" required value={form.cityDistrict} /></label>
+            <label className="grid gap-1 text-caption @md:col-span-2">Улица, дом и квартира<input className={fieldClassName} maxLength={44} minLength={2} onChange={(e) => setForm({ ...form, streetAddress: e.target.value })} placeholder="Большая Пушкарская, дом 12, кв. 34" required value={form.streetAddress} /></label>
+            <fieldset className="grid gap-1 text-caption @md:col-span-2">
+              <legend>Этаж и площадь</legend>
+              <div className="grid grid-cols-2 gap-3">
+                <input aria-label="Этаж" className={fieldClassName} max={200} min={0} onChange={(e) => setForm({ ...form, floor: e.target.value })} placeholder="Этаж" required type="number" value={form.floor} />
+                <input aria-label="Площадь в квадратных метрах" className={fieldClassName} max={10000} min={1} onChange={(e) => setForm({ ...form, area: e.target.value })} placeholder="Площадь, м²" required type="number" value={form.area} />
               </div>
-            </li>
-          ))}
-        </ul>
-      )}
+            </fieldset>
+            <label className="grid gap-1 text-caption">Аренда, ₽<input className={fieldClassName} max={100000000} min={1} onChange={(e) => setForm({ ...form, rent_amount: Number(e.target.value) })} required type="number" value={form.rent_amount} /></label>
+            <label className="grid gap-1 text-caption">Дата заезда<input className={fieldClassName} onChange={(e) => setForm({ ...form, move_in: e.target.value })} required type="date" value={form.move_in} /></label>
+            {message && <p aria-live="assertive" className="rounded-card bg-danger-bg p-3 text-caption text-danger @md:col-span-2">{message}</p>}
+          </form>
+        )
+      ) : loading ? (
+        <p aria-live="polite" className="py-10 text-center text-caption text-secondary">Загружаем данные аренды…</p>
+      ) : (
+        <>
+          {(deals.length ? [deals[0]] : role === "tenant" ? [null] : []).map((currentDeal) => {
+            const property = currentDeal ?? sampleForm;
+            const badge = property.current_stage === "contract" ? "Необходим договор" : stageLabels[property.current_stage] ?? statusLabels[property.status] ?? "Предстоящая аренда";
+            const propertyAddress = parseAddress(currentDeal ? currentDeal.district : serializeAddress(sampleForm));
+            const location = [propertyAddress.cityDistrict, propertyAddress.streetAddress, propertyAddress.floor && `${propertyAddress.floor} этаж`, propertyAddress.area && `${propertyAddress.area} м²`].filter(Boolean).join(" · ");
+            const details = currentDeal
+              ? `${Number(currentDeal.rent_amount).toLocaleString("ru-RU")} ₽ в месяц, заезд ${formatMoveIn(currentDeal.move_in)}`
+              : `45 000 ₽ в месяц, заезд ${sampleDeal.moveIn}`;
 
-      {(role === "tenant" || Boolean(editing)) && (
-        <form className="mt-6 grid gap-3 border-t border-line pt-5 @md:grid-cols-2" onSubmit={save}>
-          <h3 className="text-title font-medium @md:col-span-2">{editing ? "Изменить сделку" : "Новая сделка"}</h3>
-          <label className="grid gap-1 text-caption">Объект<input maxLength={120} minLength={3} onChange={(e) => setForm({ ...form, apartment: e.target.value })} required value={form.apartment} /></label>
-          <label className="grid gap-1 text-caption">Район<input maxLength={120} minLength={2} onChange={(e) => setForm({ ...form, district: e.target.value })} required value={form.district} /></label>
-          <label className="grid gap-1 text-caption">Аренда, ₽<input max={100000000} min={1} onChange={(e) => setForm({ ...form, rent_amount: Number(e.target.value) })} required type="number" value={form.rent_amount} /></label>
-          <label className="grid gap-1 text-caption">Дата заезда<input onChange={(e) => setForm({ ...form, move_in: e.target.value })} required type="date" value={form.move_in} /></label>
-          {!editing && <label className="grid gap-1 text-caption @md:col-span-2">UUID профиля арендодателя<input onChange={(e) => setForm({ ...form, landlord_id: e.target.value })} pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}" required title="Скопируйте UUID профиля из Supabase → Authentication → Users" value={form.landlord_id} /></label>}
-          <label className="grid gap-1 text-caption">Этап<select onChange={(e) => setForm({ ...form, current_stage: e.target.value })} value={form.current_stage}><option value="contract">Договор</option><option value="move">Переезд</option><option value="acceptance">Приёмка</option><option value="house">Паспорт дома</option></select></label>
-          <label className="grid gap-1 text-caption">Статус<select onChange={(e) => setForm({ ...form, status: e.target.value })} value={form.status}><option value="upcoming">Предстоящая</option><option value="active">Активная</option><option value="completed">Завершённая</option><option value="cancelled">Отменённая</option></select></label>
-          <button className="min-h-11 rounded-button bg-primary px-4 text-button text-on-primary disabled:opacity-60 @md:col-span-2" disabled={busy} type="submit">{busy ? "Сохраняем…" : editing ? "Сохранить изменения" : "Создать сделку"}</button>
-          {editing && <button className="min-h-10 rounded-button bg-canvas text-caption text-secondary @md:col-span-2" onClick={() => { setEditing(""); setForm(blank); }} type="button">Отменить редактирование</button>}
-        </form>
+            return (
+              <article aria-label="Предстоящая аренда" className="relative mx-auto flex items-center gap-3 rounded-sheet bg-surface py-[23px] pl-[17px] pr-14 @md:px-6 @md:pr-16 @lg:py-8" key={currentDeal?.id ?? "sample-deal"}>
+                <img alt="Интерьер однокомнатной квартиры" className="size-20 flex-none rounded-card object-cover" height={80} src="/assets/apartment-photo.png" width={80} />
+                <div className="min-w-0 flex-1">
+                  <span className="inline-flex min-h-9 items-center rounded-pill bg-secondary-action px-6 text-button-small font-medium text-brand">{badge}</span>
+                  <h2 className="break-words text-heading-small font-medium">{property.apartment}</h2>
+                  <p className="break-words text-caption text-secondary">{location} · {details}</p>
+                </div>
+                <button aria-label="Редактировать предстоящую аренду" className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-pill bg-canvas text-secondary transition-colors hover:bg-secondary-action hover:text-brand focus-visible:outline-2 focus-visible:outline-brand @md:right-4 @md:top-4" onClick={() => openEditor(currentDeal ?? undefined)} title="Редактировать аренду" type="button">
+                  <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24"><path d="m14.5 6.5 3 3M4 20l4.25-.85L19.1 8.3a2.12 2.12 0 0 0-3-3L5.25 16.15 4 20Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" /></svg>
+                </button>
+              </article>
+            );
+          })}
+          {!deals.length && role === "landlord" && <p className="mt-5 rounded-card bg-surface px-4 py-6 text-center text-caption text-secondary">Пока нет аренды, связанной с вашим аккаунтом.</p>}
+          {message && <p aria-live="assertive" className="mt-4 rounded-card bg-danger-bg p-3 text-caption text-danger">{message}</p>}
+        </>
       )}
-      {message && <p aria-live="assertive" className="mt-4 rounded-card bg-danger-bg p-3 text-caption text-danger">{message}</p>}
-      {loadFailed && !loading && <button className="mt-2 min-h-10 rounded-button bg-canvas px-4 text-caption text-brand" onClick={() => void load()} type="button">Повторить загрузку</button>}
     </section>
   );
 }

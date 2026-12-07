@@ -55,7 +55,7 @@ export function ChatThread({
   return (
     <main
       aria-label={label}
-      className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto pb-3 pt-2"
+      className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto pb-2 pt-2"
       ref={scrollRef}
     >
       <div className="mx-auto mt-auto w-full max-w-5xl" ref={contentRef}>{children}</div>

@@ -11,7 +11,7 @@ export function PhoneFrame({ children }: { children: React.ReactNode }) {
 export function StatusBar() {
   return (
     <div className="flex h-11 flex-none items-center justify-between px-gutter @md:hidden">
-      <p className="text-body font-semibold">21:35</p>
+      <p className="text-body font-medium">14:21</p>
       <img
         alt=""
         aria-hidden="true"

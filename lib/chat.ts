@@ -30,7 +30,7 @@ export type ChatGroup = {
 export const chatGroups: ChatGroup[] = [
   {
     id: "yesterday-1",
-    label: "Вчера",
+    label: "30 октября",
     messages: [
       {
         id: "m1",

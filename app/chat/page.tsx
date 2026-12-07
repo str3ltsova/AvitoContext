@@ -22,12 +22,12 @@ export default async function ChatPage({ searchParams }: ChatPageProps) {
   const role = getChatRole(queryRole);
 
   return (
-    <ScreenPreview pathname="/chat" responsive={layout === "responsive"} role={role} state={state} showRoleSwitcher={account !== "1"}>
+    <ScreenPreview responsive={layout === "responsive"}>
       <PhoneFrame>
           <ConversationHeader counterpart={counterparts[role]} role={role} accountMode={account === "1"} />
 
           {state === "success" ? (
-            <ChatConversation instant={seen === "1"} key={role} role={role} />
+            <ChatConversation accountMode={account === "1"} instant={seen === "1"} key={role} role={role} />
           ) : state === "loading" ? (
             <LoadingMessages />
           ) : (
@@ -44,7 +44,7 @@ function ConversationHeader({ counterpart, role, accountMode }: { counterpart: C
   return (
     <header className="relative z-10 flex-none bg-canvas">
       <div className="flex h-11 items-center justify-between px-gutter @md:hidden">
-        <p className="text-body font-semibold">21:35</p>
+        <p className="text-body font-medium">14:21</p>
         <img
           alt=""
           aria-hidden="true"
@@ -157,7 +157,7 @@ function StateMessage({ role, state }: { role: ChatRole; state: Exclude<ScreenSt
           : "Проверьте соединение и попробуйте ещё раз — переписка сохранится."}
       </p>
       <Link
-        className="mt-6 inline-flex min-h-13 w-full max-w-xs items-center justify-center rounded-sheet bg-primary px-6 text-body font-medium text-on-primary transition-colors hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="mt-6 inline-flex min-h-13 w-full max-w-xs items-center justify-center rounded-sheet bg-primary px-6 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         href={`/chat?state=success&role=${role}`}
       >
         {empty ? "Показать переписку" : "Попробовать снова"}

@@ -28,7 +28,7 @@ export function AppNavigation({
           {navigation.map((item) => (
             <Link
               aria-current={active === item.label ? "page" : undefined}
-              className={`rounded-pill px-4 py-2 text-caption font-medium transition-colors hover:bg-surface ${active === item.label ? "bg-secondary-action text-brand" : "text-secondary"}`}
+              className={`rounded-pill px-4 py-2 text-button font-medium transition-colors hover:bg-surface ${active === item.label ? "bg-secondary-action text-brand" : "text-secondary"}`}
               href={item.href}
               key={item.label}
             >
@@ -45,7 +45,7 @@ export function AppNavigation({
           {navigation.map((item) => (
             <Link
               aria-current={active === item.label ? "page" : undefined}
-              className={`flex flex-col items-center gap-1 rounded-card px-2 py-2 text-caption ${active === item.label ? "bg-secondary-action text-brand" : "text-secondary"}`}
+              className={`flex flex-col items-center gap-1 rounded-card px-2 py-2 text-button font-medium ${active === item.label ? "bg-secondary-action text-brand" : "text-secondary"}`}
               href={item.href}
               key={item.label}
             >
