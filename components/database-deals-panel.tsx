@@ -42,14 +42,13 @@ function formatMoveIn(value: string) {
 
 export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, children }: { editId?: string; editorBaseHref: string; returnHref: string; role: ChatRole; children?: ReactNode }) {
   const router = useRouter();
-  const { setHasDeals } = useDealAvailability();
+  const { accountRole, loading, setAccountRole, setHasDeals, setLoading } = useDealAvailability();
   const initializedEditor = useRef("");
   const saveInFlight = useRef(false);
   const [deals, setDeals] = useState<DealRow[]>([]);
   const [form, setForm] = useState<DealForm>(editId === "new" ? sampleForm : blank);
   const editing = editId ?? "";
   const [message, setMessage] = useState("");
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -68,6 +67,7 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
       }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Не удалось загрузить сделки.");
+      setAccountRole(result.role);
       const sortedDeals = [...result.deals].sort((left: DealRow, right: DealRow) => {
         if (role === "landlord" && left.service_status !== right.service_status) {
           const order = { invited: 0, connected: 1, not_connected: 2 };
@@ -79,12 +79,13 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
       setHasDeals(sortedDeals.length > 0);
       setMessage("");
     } catch (error) {
+      setAccountRole(null);
       setHasDeals(null);
       setMessage(error instanceof Error ? error.message : "Не удалось загрузить данные.");
     } finally {
       setLoading(false);
     }
-  }, [role, router, setHasDeals]);
+  }, [role, router, setAccountRole, setHasDeals, setLoading]);
 
   useEffect(() => { void load(); }, [load]);
 

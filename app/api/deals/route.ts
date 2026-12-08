@@ -66,8 +66,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const identity = await getIdentity(request);
   if ("response" in identity) return identity.response;
-  if (identity.profile.role !== "tenant") {
-    return NextResponse.json({ error: "Создать сделку может арендатор." }, { status: 403 });
+  if (identity.profile.role !== "landlord") {
+    return NextResponse.json({ error: "Добавить объявление может только арендодатель." }, { status: 403 });
   }
 
   let input: DealInput;
@@ -91,24 +91,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Укажите дату заезда." }, { status: 400 });
   }
 
-  const { data: linkedDeals, error: linkedDealsError } = await identity.client
-    .from("deals")
-    .select("landlord_id")
-    .eq("tenant_id", identity.user.id);
-  if (linkedDealsError) return NextResponse.json({ error: databaseErrorMessage(linkedDealsError.message, "load") }, { status: 500 });
-  const linkedLandlords = [...new Set((linkedDeals ?? []).map((deal) => deal.landlord_id))];
-  let landlordId = linkedLandlords.length === 1 ? linkedLandlords[0] : null;
-  if (!landlordId && linkedLandlords.length === 0) {
-    const { data, error } = await identity.client.rpc("kt3_unique_landlord_id");
-    if (!error) landlordId = data;
-  }
-  if (!landlordId) return NextResponse.json({ error: "Не удалось определить арендодателя для этой сделки. Откройте приглашение от арендодателя и попробуйте снова." }, { status: 409 });
-
   const { data, error } = await identity.client
     .from("deals")
     .insert({
-      tenant_id: identity.user.id,
-      landlord_id: landlordId,
+      tenant_id: null,
+      landlord_id: identity.user.id,
+      service_status: "not_connected",
       apartment,
       district,
       rent_amount: rent,

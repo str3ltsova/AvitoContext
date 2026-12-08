@@ -9,7 +9,7 @@ import { deal } from "@/lib/deal";
 import { getScreenState } from "@/lib/screen-state";
 import { DatabaseDealsPanel } from "@/components/database-deals-panel";
 import { DealDeleteButton } from "@/components/deal-delete-button";
-import { DealAvailabilityProvider, DealPrimaryAction } from "@/components/deal-availability";
+import { AddListingLink, DealAvailabilityProvider, DealPrimaryAction } from "@/components/deal-availability";
 import { DealProfileMenu } from "@/components/deal-profile-menu";
 
 type DealPageProps = {
@@ -30,7 +30,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
   const isEditing = Boolean(editId);
   const chatHref = `/chat?state=success&role=${role}${accountQuery}`;
   const topLabel = isEditing ? (role === "landlord" ? "Мои объявления" : "Предстоящие аренды") : databaseMode ? "Авито Недвижимость" : "Авито";
-  const pageTitle = isEditing ? (role === "landlord" ? "Изменить объявление" : "Изменить сделку") : role === "landlord" ? "Мои объявления" : "Предстоящие аренды";
+  const pageTitle = editId === "new" && role === "landlord" ? "Добавить объявление" : isEditing ? (role === "landlord" ? "Изменить объявление" : "Изменить сделку") : role === "landlord" ? "Мои объявления" : "Предстоящие аренды";
 
   return (
     <ScreenPreview responsive={layout === "responsive"}>
@@ -107,8 +107,8 @@ export default async function DealPage({ searchParams }: DealPageProps) {
               </div>
             ) : (
               <>
+                {role === "landlord" && databaseMode && <AddListingLink href={`${returnHref}&edit=new`} />}
                 {role === "tenant" && <div className="mx-auto w-full max-w-7xl px-gutter pb-2 pt-2 @md:px-8 @md:pb-4 @md:pt-4 @lg:px-12">
-                  {databaseMode && <Link className="mb-2 flex min-h-13 items-center justify-center rounded-button bg-secondary-action px-6 py-3 text-button font-medium text-brand" href={`${returnHref}&edit=new`}>Добавить аренду</Link>}
                   {databaseMode ? <DealPrimaryAction chatHref={chatHref} /> : <Link className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 py-4 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed" href={chatHref}>Оформить договор</Link>}
                 </div>}
                 <AppFooter active="deals" accountMode={accountMode} role={role} />

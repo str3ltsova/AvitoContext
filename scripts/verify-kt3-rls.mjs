@@ -63,16 +63,26 @@ async function main() {
     const { data: tenantProfile } = await tenant.client.from("profiles").select("role").eq("id", tenant.id).single();
     assert(roleError?.code === "42501" && tenantProfile?.role === "tenant", `PATCH собственной роли: HTTP ${roleStatus} / 42501, осталась tenant`);
 
-    const { data: inserted, error: insertError } = await tenant.client
+    const listing = {
+      tenant_id: null,
+      landlord_id: landlord.id,
+      apartment: "KT-3 RLS check",
+      district: "Санкт-Петербург, тестовый район",
+      rent_amount: 45000,
+      move_in: "2026-11-20",
+      service_status: "not_connected",
+    };
+    const tenantInsert = await tenant.client.from("deals").insert({
+      ...listing, tenant_id: tenant.id, service_status: "connected",
+    }).select("id").maybeSingle();
+    if (tenantInsert.data?.id) {
+      dealId = tenantInsert.data.id;
+    }
+    assert(tenantInsert.error?.code === "42501", "арендатор не может создать сделку напрямую");
+
+    const { data: inserted, error: insertError } = await landlord.client
       .from("deals")
-      .insert({
-        tenant_id: tenant.id,
-        landlord_id: landlord.id,
-        apartment: "KT-3 RLS check",
-        district: "Санкт-Петербург, тестовый район",
-        rent_amount: 45000,
-        move_in: "2026-11-20",
-      })
+      .insert(listing)
       .select("id")
       .single();
     if (insertError || !inserted) throw new Error("Не удалось создать временную тестовую сделку.");
@@ -99,37 +109,32 @@ async function main() {
       .select("id");
     assert(!outsiderDeleteError && outsiderDelete?.length === 0, "арендатор B не удаляет чужую сделку");
 
-    const { error: invalidRentError, status: invalidRentStatus } = await tenant.client.from("deals").insert({
-      tenant_id: tenant.id,
-      landlord_id: landlord.id,
-      apartment: "Invalid rent check",
-      district: "Санкт-Петербург, тестовый район",
-      rent_amount: 0,
-      move_in: "2026-11-20",
-    });
+    const { error: invalidRentError, status: invalidRentStatus } = await landlord.client
+      .from("deals")
+      .insert({ ...listing, rent_amount: 0 });
     assert(invalidRentError?.code === "23514", `POST сделки с нулевой ставкой: HTTP ${invalidRentStatus} / 23514`);
 
-    const { error: partySwapError } = await tenant.client
+    const { error: partySwapError } = await landlord.client
       .from("deals")
       .update({ landlord_id: otherTenant.id })
       .eq("id", dealId);
     assert(Boolean(partySwapError), "база отклоняет подмену стороны сделки");
 
-    const ownerUpdate = await tenant.client
+    const ownerUpdate = await landlord.client
       .from("deals")
       .update({ rent_amount: 46000 })
       .eq("id", dealId)
       .select("rent_amount")
       .single();
-    assert(!ownerUpdate.error && Number(ownerUpdate.data?.rent_amount) === 46000, "арендатор A меняет свою сделку");
+    assert(!ownerUpdate.error && Number(ownerUpdate.data?.rent_amount) === 46000, "арендодатель меняет своё объявление");
   } finally {
     if (dealId) {
-      const deletion = await tenant.client.from("deals").delete().eq("id", dealId).select("id");
+      const deletion = await landlord.client.from("deals").delete().eq("id", dealId).select("id");
       if (deletion.error || deletion.data?.length !== 1) {
         process.exitCode = 1;
         console.error("Не удалось подтвердить удаление временной сделки KT-3 RLS check.");
       } else {
-        const read = await tenant.client.from("deals").select("id").eq("id", dealId);
+        const read = await landlord.client.from("deals").select("id").eq("id", dealId);
         if (read.error || read.data?.length !== 0) {
           process.exitCode = 1;
           console.error("Не удалось подтвердить пустой ответ после удаления.");
