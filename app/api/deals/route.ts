@@ -102,7 +102,7 @@ export async function POST(request: NextRequest) {
     const { data, error } = await identity.client.rpc("kt3_unique_landlord_id");
     if (!error) landlordId = data;
   }
-  if (!landlordId) return NextResponse.json({ error: "Не удалось однозначно определить арендодателя для этой сделки." }, { status: 409 });
+  if (!landlordId) return NextResponse.json({ error: "Не удалось определить арендодателя для этой сделки. Откройте приглашение от арендодателя и попробуйте снова." }, { status: 409 });
 
   const { data, error } = await identity.client
     .from("deals")

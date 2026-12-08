@@ -108,6 +108,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
             ) : (
               <>
                 {role === "tenant" && <div className="mx-auto w-full max-w-7xl px-gutter pb-2 pt-2 @md:px-8 @md:pb-4 @md:pt-4 @lg:px-12">
+                  {databaseMode && <Link className="mb-2 flex min-h-13 items-center justify-center rounded-button bg-secondary-action px-6 py-3 text-button font-medium text-brand" href={`${returnHref}&edit=new`}>Добавить аренду</Link>}
                   {databaseMode ? <DealPrimaryAction chatHref={chatHref} /> : <Link className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 py-4 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed" href={chatHref}>Оформить договор</Link>}
                 </div>}
                 <AppFooter active="deals" accountMode={accountMode} role={role} />

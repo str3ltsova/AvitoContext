@@ -178,13 +178,14 @@ grant execute on function public.kt3_connect_landlord_listing() to authenticated
 
 -- Demo inventory for the landlord account used by the local two-account flow.
 insert into public.deals (
-  tenant_id, landlord_id, apartment, district, rent_amount, move_in,
+  tenant_id, landlord_id, apartment, district, address, rent_amount, move_in,
   current_stage, status, service_status
 )
 select
   null,
   landlord.id,
   inventory.apartment,
+  inventory.district,
   inventory.district,
   inventory.rent_amount,
   inventory.move_in,
