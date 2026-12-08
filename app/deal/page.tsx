@@ -10,7 +10,7 @@ import { getScreenState } from "@/lib/screen-state";
 import { DatabaseDealsPanel } from "@/components/database-deals-panel";
 import { DealOverflowMenu } from "@/components/deal-overflow-menu";
 import { DealDeleteButton } from "@/components/deal-delete-button";
-import { DealAvailabilityProvider, DealPrimaryAction } from "@/components/deal-availability";
+import { AVITO_RENTAL_SEARCH_URL, DealAvailabilityProvider, DealPrimaryAction } from "@/components/deal-availability";
 
 type DealPageProps = {
   searchParams: Promise<{ state?: string | string[]; role?: string | string[]; layout?: string | string[]; mode?: string | string[]; account?: string | string[]; edit?: string | string[] }>;
@@ -29,6 +29,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
   const editId = Array.isArray(edit) ? edit[0] : edit;
   const isEditing = Boolean(editId);
   const chatHref = `/chat?state=success&role=${role}${accountQuery}`;
+  const topLabel = isEditing ? "Предстоящие аренды" : databaseMode ? "Авито Недвижимость" : "Авито";
 
   return (
     <ScreenPreview responsive={layout === "responsive"}>
@@ -38,14 +39,17 @@ export default async function DealPage({ searchParams }: DealPageProps) {
           <StatusBar />
           <header className="flex-none bg-canvas">
             <div className="flex h-11 items-center justify-between px-gutter @md:px-8">
-              <Link
-                aria-label={isEditing ? "Вернуться к аренде" : "О сервисе Авито Контекст"}
-                className="flex h-11 items-center gap-2 pr-3 text-body font-medium"
-                href={isEditing ? returnHref : `/connect?state=empty&role=${role}${accountQuery}`}
-              >
-                <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
-                {isEditing ? "Предстоящие аренды" : "Авито"}
-              </Link>
+              {databaseMode && !isEditing ? (
+                <a aria-label="Перейти в Авито Недвижимость" className="flex h-11 items-center gap-2 pr-3 text-body font-medium" href={AVITO_RENTAL_SEARCH_URL} rel="noreferrer" target="_blank">
+                  <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
+                  {topLabel}
+                </a>
+              ) : (
+                <Link aria-label={isEditing ? "Вернуться к аренде" : "О сервисе Авито Контекст"} className="flex h-11 items-center gap-2 pr-3 text-body font-medium" href={isEditing ? returnHref : `/connect?state=empty&role=${role}${accountQuery}`}>
+                  <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
+                  {topLabel}
+                </Link>
+              )}
               {isEditing && editId && editId !== "new" ? <DealDeleteButton dealId={editId} returnHref={returnHref} /> : !isEditing && <DealOverflowMenu accountMode={accountMode} />}
             </div>
             <div className="px-gutter pb-3 pt-2 @md:px-8 @md:pb-6 @md:pt-4 @lg:px-12">

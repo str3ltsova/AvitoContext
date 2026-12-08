@@ -53,20 +53,29 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, childre
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const { data: { session } } = await getSupabaseBrowserClient().auth.getSession();
+      const supabase = getSupabaseBrowserClient();
+      const { data: { session } } = await supabase.auth.getSession();
       if (!session) { router.replace("/auth"); return; }
-      const response = await fetch("/api/deals", { headers: { Authorization: `Bearer ${session.access_token}` }, cache: "no-store" });
+      let accessToken = session.access_token;
+      let response = await fetch("/api/deals", { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
+      if (response.status === 401) {
+        const { data } = await supabase.auth.refreshSession();
+        if (!data.session) { router.replace("/auth"); return; }
+        accessToken = data.session.access_token;
+        response = await fetch("/api/deals", { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
+      }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Не удалось загрузить сделки.");
       setDeals(result.deals);
       setHasDeals(result.deals.length > 0);
       setMessage("");
     } catch (error) {
+      setHasDeals(null);
       setMessage(error instanceof Error ? error.message : "Не удалось загрузить данные.");
     } finally {
       setLoading(false);
     }
-  }, [router]);
+  }, [router, setHasDeals]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -122,8 +131,10 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, childre
     router.push(`${editorBaseHref}&edit=${encodeURIComponent(deal?.id ?? "new")}`);
   }
 
+  const emptyList = !editing && !loading && !message && deals.length === 0;
+
   return (
-    <section className="mx-auto w-full max-w-7xl">
+    <section className={`mx-auto w-full max-w-7xl ${emptyList ? "flex min-h-full flex-col" : ""}`}>
       {editing ? (
         loading ? <p aria-live="polite" className="py-10 text-center text-caption text-secondary">Загружаем сделку…</p> : editId !== "new" && !deals.some((deal) => deal.id === editing) ? (
           <p aria-live="polite" className="rounded-card bg-surface p-5 text-caption text-secondary">Не удалось найти эту сделку в вашем аккаунте.</p>
@@ -148,7 +159,7 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, childre
         <p aria-live="polite" className="py-10 text-center text-caption text-secondary">Загружаем данные аренды…</p>
       ) : (
         <>
-          {deals.length ? (() => {
+          {message ? <p aria-live="assertive" className="mt-4 rounded-card bg-danger-bg p-3 text-caption text-danger">{message}</p> : deals.length ? (() => {
             const currentDeal = deals[0];
             const property = currentDeal;
             const badge = property.current_stage === "contract" ? "Необходим договор" : stageLabels[property.current_stage] ?? statusLabels[property.status] ?? "Предстоящая аренда";
@@ -172,12 +183,11 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, childre
               {children}
               </>
             );
-          })() : <section className="mx-auto flex min-h-[260px] w-full max-w-7xl flex-col items-center justify-center px-6 text-center @md:min-h-[320px] @lg:min-h-0 @lg:rounded-sheet @lg:bg-surface @lg:px-10 @lg:py-12">
+          })() : <section className="mx-auto my-auto flex min-h-[260px] w-full max-w-7xl flex-col items-center justify-center px-6 text-center @md:min-h-[320px] @lg:min-h-0 @lg:rounded-sheet @lg:bg-surface @lg:px-10 @lg:py-12">
             <img alt="" aria-hidden="true" className="size-[52px]" height={52} src="/assets/podgotovka.svg" width={52} />
-            <h2 className="mt-2 max-w-[253px] text-heading-large font-medium">Аренды отсутствуют</h2>
+            <h2 className="mt-2 whitespace-nowrap text-heading-large font-medium">Аренды отсутствуют</h2>
             <p className="mt-2 max-w-[297px] text-caption text-secondary">Вернитесь в Авито Недвижимость, чтобы найти квартиру и начать новую аренду.</p>
           </section>}
-          {message && <p aria-live="assertive" className="mt-4 rounded-card bg-danger-bg p-3 text-caption text-danger">{message}</p>}
         </>
       )}
     </section>
