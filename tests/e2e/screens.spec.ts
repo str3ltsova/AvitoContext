@@ -1,15 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-test("главная открывает переписку с приглашением Авито Бота", async ({ page }) => {
+test("главная открывает карточку предстоящей аренды", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/chat\?state=success/);
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Игорь Петров" }),
-  ).toBeVisible();
-  // Авито Бот приходит примерно через 6 секунд после открытия.
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Вы договорились об аренде!" }),
-  ).toBeVisible({ timeout: 10_000 });
+  await expect(page).toHaveURL(/\/deal\?state=success/);
+  const card = page.getByRole("article", { name: "Предстоящая аренда" });
+  await expect(card).toContainText("Однокомнатная квартира");
+  await expect(card).toContainText("Необходим договор");
 });
 
 test("сообщения приходят по очереди, а лента прижата к низу", async ({ page }) => {
@@ -22,10 +18,9 @@ test("сообщения приходят по очереди, а лента п�
   await expect(bot).toHaveCount(0);
   await expect(bot).toBeVisible({ timeout: 10_000 });
 
-  const atBottom = await page.getByRole("main", { name: "Переписка" }).evaluate(
-    (el) => el.scrollHeight - el.scrollTop - el.clientHeight < 80,
-  );
-  expect(atBottom).toBe(true);
+  await expect.poll(() => page.getByRole("main", { name: "Переписка" }).evaluate(
+    (el) => el.scrollHeight - el.scrollTop - el.clientHeight,
+  )).toBeLessThan(80);
 });
 
 test("«Подключить Авито Контекст» открывает экран подключения, назад возвращает в чат", async ({
@@ -57,7 +52,7 @@ test("«Спасибо, не надо» кликабельна и не меня�
   await expect(page).toHaveURL(url);
 });
 
-test("свитчер переключает вид арендатора и арендодателя", async ({ page }) => {
+test("вид переписки зависит от роли", async ({ page }) => {
   await page.goto("/chat?state=success");
   const bubble = page.getByText("Спасибо, Игорь! Квартиру снимаю.");
   await expect(bubble).toBeVisible();
@@ -66,7 +61,7 @@ test("свитчер переключает вид арендатора и ар�
   await expect(page.getByRole("heading", { level: 1, name: "Игорь Петров" })).toBeVisible();
   await expect(bubble.locator("..")).toHaveClass(/bg-secondary-action/);
 
-  await page.getByRole("link", { name: "Арендодатель" }).click();
+  await page.goto("/chat?state=success&role=landlord&seen=1");
   await expect(page).toHaveURL(/role=landlord/);
   await expect(bubble).toBeVisible();
 
@@ -102,13 +97,13 @@ test("в поле сообщения можно вводить текст, он 
   await expect(page.getByText("Добрый день!")).toHaveCount(0);
 });
 
-test("список аренд показывает четыре функции", async ({ page }) => {
+test("список аренд показывает следующий шаг", async ({ page }) => {
   await page.goto("/deal?state=success");
   await expect(
     page.getByRole("heading", { level: 1, name: "Предстоящие аренды" }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { level: 3 })).toHaveCount(4);
-  await expect(page.getByText("Договор и документы")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Подготовьте договор вместе" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Оформить договор" })).toBeVisible();
 });
 
 for (const width of [375, 768, 1440]) {
@@ -127,11 +122,14 @@ for (const width of [375, 768, 1440]) {
   });
 }
 
-test("экран подключения открывает успех и ошибку", async ({ page }) => {
-  await page.goto("/connect?state=success");
+test("подключение показывает итоговую карточку или сообщение об ошибке", async ({ page }) => {
+  await page.goto("/connect?state=empty");
+  await page.getByRole("link", { name: "Подключить сервис" }).click();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Авито Контекст подключён" }),
+    page.getByRole("heading", { level: 1, name: "Предстоящие аренды" }),
   ).toBeVisible();
+
+  await expect(page.getByRole("article", { name: "Предстоящая аренда" })).toContainText("Необходим договор");
 
   await page.goto("/connect?state=error");
   await expect(

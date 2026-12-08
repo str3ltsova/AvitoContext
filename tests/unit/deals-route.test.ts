@@ -26,6 +26,8 @@ describe("POST /api/deals", () => {
       headers: { "content-type": "application/json" },
     }));
 
+    if (!response) throw new Error("Обработчик не вернул ответ");
+
     expect(response.status).toBe(400);
     expect(await response.json()).toEqual({ error: "Проверьте формат отправленных данных." });
     expect(from.mock.calls).toEqual([["profiles"]]);
