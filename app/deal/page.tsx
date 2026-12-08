@@ -125,7 +125,7 @@ function DealHeaderActions() {
   return (
     <div aria-label="Быстрые действия" className="flex flex-col items-center justify-center" role="group">
       <button aria-label="Уведомления: 2" className="relative flex size-7 items-center justify-center text-secondary transition-colors hover:text-ink" type="button">
-        <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
+        <svg aria-hidden="true" className="size-6" fill="none" viewBox="0 0 24 24">
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
         </svg>
         <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-danger text-[10px] font-medium leading-none text-white">2</span>

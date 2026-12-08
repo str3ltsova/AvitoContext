@@ -52,15 +52,15 @@ export function DealProfileMenu({ name, initials, accountMode, avatarSrc }: { na
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Профиль: ${name}`}
-        className="flex min-w-0 items-center gap-1 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="flex min-w-0 items-center gap-0 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         onClick={() => setOpen((current) => !current)}
         type="button"
       >
-        <span aria-hidden="true" className="relative flex size-10 flex-none items-center justify-center overflow-hidden rounded-full bg-secondary-action text-button font-medium text-brand">
+        <span aria-hidden="true" className="relative mr-3 flex size-10 flex-none items-center justify-center overflow-hidden rounded-full bg-secondary-action text-button font-medium text-brand">
           {avatarSrc ? <img alt="" className="absolute left-[-22px] top-[-16px] h-[107px] w-[84px] max-w-none" height={107} src={avatarSrc} width={84} /> : initials}
         </span>
         <span className="truncate text-heading-small font-medium">{name.split(" ")[0]}</span>
-        <img alt="" aria-hidden="true" className="size-6 flex-none" height={24} src="/assets/icon-chevron.svg" width={24} />
+        <img alt="" aria-hidden="true" className="ml-2 size-6 flex-none" height={24} src="/assets/icon-chevron.svg" width={24} />
       </button>
       {open && (
         <div className="absolute left-0 top-full z-30 mt-1 w-[200px] min-w-0 rounded-card border border-line bg-canvas p-1 shadow-card" role="menu">
