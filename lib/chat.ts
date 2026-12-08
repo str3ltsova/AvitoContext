@@ -98,6 +98,6 @@ export type Counterpart = {
 export const counterparts: Record<ChatRole, Counterpart> = {
   // Арендатор переписывается с собственником.
   tenant: { name: "Игорь Петров", initials: "ИП", avatar: "/assets/avatar-tenant.png" },
-  // Арендодатель переписывается с арендатором (фото в макете нет — инициалы).
-  landlord: { name: "Анна Смирнова", initials: "АС", avatar: null },
+  // Арендодатель переписывается с арендатором.
+  landlord: { name: "Анна Смирнова", initials: "АС", avatar: "/assets/avatar-anna.jpg" },
 };

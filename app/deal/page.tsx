@@ -40,7 +40,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
           <header className="flex-none bg-canvas">
             {!isEditing ? (
               <div className="flex h-14 items-center justify-between px-gutter @md:px-8">
-                <DealProfileMenu accountMode={accountMode} avatarSrc={role === "tenant" ? "/assets/avatar-anna.jpg" : undefined} initials={role === "tenant" ? "АС" : "ИП"} name={role === "tenant" ? "Анна Смирнова" : "Игорь Петров"} />
+                <DealProfileMenu accountMode={accountMode} avatarSrc={role === "tenant" ? "/assets/avatar-anna.jpg" : "/assets/avatar-tenant.png"} initials={role === "tenant" ? "АС" : "ИП"} name={role === "tenant" ? "Анна Смирнова" : "Игорь Петров"} />
                 <DealHeaderActions />
               </div>
             ) : (

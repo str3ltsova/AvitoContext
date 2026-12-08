@@ -17,8 +17,11 @@ export default async function ChatsPage({ searchParams }: ChatsPageProps) {
   const { role: queryRole, layout, account } = await searchParams;
   const role = getChatRole(queryRole);
   const counterpart = counterparts[role];
-  const otherRole = role === "tenant" ? "Арендодатель" : "Арендатор";
   const accountMode = account === "1";
+  const demoChats = role === "landlord" ? [
+    { name: "Елена Кузнецова", initials: "ЕК", preview: "Здравствуйте! Квартира ещё свободна?", time: "13:48" },
+    { name: "Алексей Волков", initials: "АВ", preview: "Спасибо, я уточню дату переезда", time: "Вчера" },
+  ] : [];
 
   return (
     <ScreenPreview
@@ -32,7 +35,7 @@ export default async function ChatsPage({ searchParams }: ChatsPageProps) {
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto">
           <Link
-            aria-label={`Открыть чат с ${otherRole.toLowerCase()} ${counterpart.name}`}
+            aria-label={`Открыть чат с ${counterpart.name}`}
             className="flex items-center gap-3 border-b border-line px-gutter py-4 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 @md:px-8 @md:py-5"
             href={`/chat?state=success&role=${role}${accountMode ? "&account=1" : ""}`}
           >
@@ -55,7 +58,7 @@ export default async function ChatsPage({ searchParams }: ChatsPageProps) {
             )}
             <span className="min-w-0 flex-1">
               <span className="flex items-center justify-between gap-3">
-                <span className="truncate text-button font-medium">{otherRole} · {counterpart.name}</span>
+                <span className="truncate text-button font-medium">{counterpart.name}</span>
                 <span className="flex-none text-caption text-secondary">14:21</span>
               </span>
               <span className="mt-1 block truncate text-body text-secondary">
@@ -63,6 +66,20 @@ export default async function ChatsPage({ searchParams }: ChatsPageProps) {
               </span>
             </span>
           </Link>
+          {demoChats.map((chat) => (
+            <div aria-disabled="true" className="flex cursor-default items-center gap-3 border-b border-line px-gutter py-4 @md:px-8 @md:py-5" key={chat.name}>
+              <span aria-hidden="true" className="flex size-12 flex-none items-center justify-center rounded-pill bg-secondary-action text-button font-medium text-brand">
+                {chat.initials}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center justify-between gap-3">
+                  <span className="truncate text-button font-medium">{chat.name}</span>
+                  <span className="flex-none text-caption text-secondary">{chat.time}</span>
+                </span>
+                <span className="mt-1 block truncate text-body text-secondary">{chat.preview}</span>
+              </span>
+            </div>
+          ))}
         </main>
         <footer className="flex-none bg-canvas">
           <AppFooter active="chats" accountMode={accountMode} role={role} />
