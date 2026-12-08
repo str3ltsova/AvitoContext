@@ -1,4 +1,4 @@
-/** Режим предпросмотра занимает окно целиком; сами экраны перестраиваются через CSS breakpoints. */
+/** Телефон занимает до 92% высоты окна и сохраняет пропорции макета 402 × 874. */
 export function ScreenPreview({
   children,
   responsive = false,
@@ -13,7 +13,7 @@ export function ScreenPreview({
           className={
             responsive
               ? "@container h-full min-h-0 w-full max-w-[1440px] overflow-hidden bg-canvas md:rounded-large md:shadow-card"
-              : "@container h-[874px] w-[402px] flex-none overflow-hidden rounded-large bg-canvas shadow-card"
+              : "@container aspect-[402/874] w-[min(100%,402px,calc(92dvh*402/874))] flex-none overflow-hidden rounded-large bg-canvas shadow-card"
           }
         >
           {children}
