@@ -15,8 +15,12 @@
 - `npm run typecheck` — проверка TypeScript.
 - `npm test` — unit-тесты.
 - `npm run build` — production-сборка.
+- `npm start` — запуск готовой сборки.
+- `npm run test:watch` — наблюдение за unit-тестами.
 - `npx playwright install chromium` — браузер для e2e (один раз).
 - `npm run test:e2e` — e2e на порту 3100.
+- `npm run verify:kt3` — проверка живого Supabase под тестовыми аккаунтами.
+- `npm run screenshots` — скриншоты экранов.
 
 Перед коммитом: `npm run typecheck && npm test && npm run build`; для изменений интерфейса — ещё `npm run test:e2e`.
 
