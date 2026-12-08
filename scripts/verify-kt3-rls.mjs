@@ -143,7 +143,7 @@ async function main() {
         }
       }
     }
-    await Promise.all([tenant.client.auth.signOut(), landlord.client.auth.signOut(), otherTenant.client.auth.signOut()]);
+    await Promise.all([tenant.client.auth.signOut({ scope: "local" }), landlord.client.auth.signOut({ scope: "local" }), otherTenant.client.auth.signOut({ scope: "local" })]);
   }
 }
 
