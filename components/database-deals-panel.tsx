@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { deal as sampleDeal } from "@/lib/deal";
@@ -37,12 +37,11 @@ function formatMoveIn(value: string) {
   return new Date(`${value}T12:00:00`).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
 }
 
-export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref }: { editId?: string; editorBaseHref: string; returnHref: string }) {
+export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, children }: { editId?: string; editorBaseHref: string; returnHref: string; children?: ReactNode }) {
   const router = useRouter();
   const initializedEditor = useRef("");
   const saveInFlight = useRef(false);
   const [deals, setDeals] = useState<DealRow[]>([]);
-  const [role, setRole] = useState<"tenant" | "landlord" | null>(null);
   const [form, setForm] = useState<DealForm>(editId === "new" ? sampleForm : blank);
   const editing = editId ?? "";
   const [message, setMessage] = useState("");
@@ -58,7 +57,6 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref }: { edi
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Не удалось загрузить сделки.");
       setDeals(result.deals);
-      setRole(result.role);
       setMessage("");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Не удалось загрузить данные.");
@@ -147,17 +145,17 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref }: { edi
         <p aria-live="polite" className="py-10 text-center text-caption text-secondary">Загружаем данные аренды…</p>
       ) : (
         <>
-          {(deals.length ? [deals[0]] : role === "tenant" ? [null] : []).map((currentDeal) => {
-            const property = currentDeal ?? sampleForm;
+          {deals.length ? (() => {
+            const currentDeal = deals[0];
+            const property = currentDeal;
             const badge = property.current_stage === "contract" ? "Необходим договор" : stageLabels[property.current_stage] ?? statusLabels[property.status] ?? "Предстоящая аренда";
-            const propertyAddress = parseAddress(currentDeal ? currentDeal.district : serializeAddress(sampleForm));
+            const propertyAddress = parseAddress(currentDeal.district);
             const location = [propertyAddress.cityDistrict, propertyAddress.streetAddress, propertyAddress.floor && `${propertyAddress.floor} этаж`, propertyAddress.area && `${propertyAddress.area} м²`].filter(Boolean).join(" · ");
-            const details = currentDeal
-              ? `${Number(currentDeal.rent_amount).toLocaleString("ru-RU")} ₽ в месяц, заезд ${formatMoveIn(currentDeal.move_in)}`
-              : `45 000 ₽ в месяц, заезд ${sampleDeal.moveIn}`;
+            const details = `${Number(currentDeal.rent_amount).toLocaleString("ru-RU")} ₽ в месяц, заезд ${formatMoveIn(currentDeal.move_in)}`;
 
             return (
-              <article aria-label="Предстоящая аренда" className="relative mx-auto flex items-center gap-3 rounded-sheet bg-surface py-[23px] pl-[17px] pr-14 @md:px-6 @md:pr-16 @lg:py-8" key={currentDeal?.id ?? "sample-deal"}>
+              <>
+              <article aria-label="Предстоящая аренда" className="relative mx-auto flex items-center gap-3 rounded-sheet bg-surface py-[23px] pl-[17px] pr-14 @md:px-6 @md:pr-16 @lg:py-8" key={currentDeal.id}>
                 <img alt="Интерьер однокомнатной квартиры" className="size-20 flex-none rounded-card object-cover" height={80} src="/assets/apartment-photo.png" width={80} />
                 <div className="min-w-0 flex-1">
                   <span className="inline-flex min-h-9 items-center rounded-pill bg-secondary-action px-6 text-button-small font-medium text-brand">{badge}</span>
@@ -168,9 +166,13 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref }: { edi
                   <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24"><path d="m14.5 6.5 3 3M4 20l4.25-.85L19.1 8.3a2.12 2.12 0 0 0-3-3L5.25 16.15 4 20Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" /></svg>
                 </button>
               </article>
+              {children}
+              </>
             );
-          })}
-          {!deals.length && role === "landlord" && <p className="mt-5 rounded-card bg-surface px-4 py-6 text-center text-caption text-secondary">Пока нет аренды, связанной с вашим аккаунтом.</p>}
+          })() : <div className="mx-auto flex min-h-[260px] w-full max-w-7xl flex-col items-center justify-center rounded-sheet bg-surface px-6 py-10 text-center @md:min-h-[320px]">
+            <h2 className="text-heading-large font-medium">Аренды отсутствуют</h2>
+            <p className="mt-2 max-w-[297px] text-caption text-secondary">Когда появится аренда, здесь будут отображаться данные квартиры и условия сделки.</p>
+          </div>}
           {message && <p aria-live="assertive" className="mt-4 rounded-card bg-danger-bg p-3 text-caption text-danger">{message}</p>}
         </>
       )}

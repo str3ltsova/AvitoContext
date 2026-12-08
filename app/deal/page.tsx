@@ -53,7 +53,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
           </header>
 
           <main className={`no-scrollbar min-h-0 flex-1 overflow-y-auto px-gutter pb-2 @md:px-8 @lg:px-12 ${isEditing ? "pt-3 @md:pt-6" : "pt-5 @md:pt-8"}`}>
-            {isEditing ? <DatabaseDealsPanel editId={editId} editorBaseHref={returnHref} returnHref={returnHref} /> : databaseMode ? <><DatabaseDealsPanel editorBaseHref={returnHref} returnHref={returnHref} /><PreparationPanel /></> : state === "success" ? (
+            {isEditing ? <DatabaseDealsPanel editId={editId} editorBaseHref={returnHref} returnHref={returnHref} /> : databaseMode ? <DatabaseDealsPanel editorBaseHref={returnHref} returnHref={returnHref}><PreparationPanel /></DatabaseDealsPanel> : state === "success" ? (
               <>
                 <div className="mx-auto w-full max-w-7xl @lg:grid @lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] @lg:items-stretch @lg:gap-8 @xl:gap-12">
                 <article
