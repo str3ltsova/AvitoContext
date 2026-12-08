@@ -8,9 +8,9 @@ import { getChatRole } from "@/lib/chat";
 import { deal } from "@/lib/deal";
 import { getScreenState } from "@/lib/screen-state";
 import { DatabaseDealsPanel } from "@/components/database-deals-panel";
-import { DealOverflowMenu } from "@/components/deal-overflow-menu";
 import { DealDeleteButton } from "@/components/deal-delete-button";
-import { AVITO_RENTAL_SEARCH_URL, DealAvailabilityProvider, DealPrimaryAction } from "@/components/deal-availability";
+import { DealAvailabilityProvider, DealPrimaryAction } from "@/components/deal-availability";
+import { DealProfileMenu } from "@/components/deal-profile-menu";
 
 type DealPageProps = {
   searchParams: Promise<{ state?: string | string[]; role?: string | string[]; layout?: string | string[]; mode?: string | string[]; account?: string | string[]; edit?: string | string[] }>;
@@ -38,20 +38,20 @@ export default async function DealPage({ searchParams }: DealPageProps) {
         <NoWidows>
           <StatusBar />
           <header className="flex-none bg-canvas">
-            <div className="flex h-11 items-center justify-between px-gutter @md:px-8">
-              {databaseMode && !isEditing ? (
-                <a aria-label="Перейти в Авито Недвижимость" className="flex h-11 items-center gap-2 pr-3 text-body font-medium" href={AVITO_RENTAL_SEARCH_URL} rel="noreferrer" target="_blank">
-                  <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
-                  {topLabel}
-                </a>
-              ) : (
-                <Link aria-label={isEditing ? "Вернуться к аренде" : "О сервисе Авито Контекст"} className="flex h-11 items-center gap-2 pr-3 text-body font-medium" href={isEditing ? returnHref : `/connect?state=empty&role=${role}${accountQuery}`}>
+            {!isEditing ? (
+              <div className="flex h-14 items-center justify-between px-gutter @md:px-8">
+                <DealProfileMenu accountMode={accountMode} initials={role === "tenant" ? "АС" : "ИП"} name={role === "tenant" ? "Анна Смирнова" : "Игорь Петров"} />
+                <DealHeaderActions />
+              </div>
+            ) : (
+              <div className="flex h-11 items-center justify-between px-gutter @md:px-8">
+                <Link aria-label="Вернуться к аренде" className="flex h-11 items-center gap-2 pr-3 text-body font-medium" href={returnHref}>
                   <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
                   {topLabel}
                 </Link>
-              )}
-              {isEditing && editId && editId !== "new" ? <DealDeleteButton dealId={editId} returnHref={returnHref} /> : !isEditing && <DealOverflowMenu accountMode={accountMode} />}
-            </div>
+                {editId && editId !== "new" && <DealDeleteButton dealId={editId} returnHref={returnHref} />}
+              </div>
+            )}
             <div className="px-gutter pb-3 pt-2 @md:px-8 @md:pb-6 @md:pt-4 @lg:px-12">
               <h1 className="text-heading-large font-medium">{isEditing ? "Изменить сделку" : "Предстоящие аренды"}</h1>
               {!isEditing && <p className="mt-2 text-body text-secondary">{accountMode ? "Ваш объект и условия аренды" : "Проверьте данные перед составлением договора"}</p>}
@@ -118,6 +118,24 @@ export default async function DealPage({ searchParams }: DealPageProps) {
         </DealAvailabilityProvider>
         </PhoneFrame>
     </ScreenPreview>
+  );
+}
+
+function DealHeaderActions() {
+  return (
+    <div aria-label="Быстрые действия" className="flex flex-col items-center justify-center" role="group">
+      <button aria-label="Уведомления: 2" className="relative flex size-7 items-center justify-center text-secondary transition-colors hover:text-ink" type="button">
+        <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
+        </svg>
+        <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-danger text-[10px] font-medium leading-none text-white">2</span>
+      </button>
+      <button aria-label="Избранное" className="flex size-7 items-center justify-center text-brand transition-colors hover:opacity-70" type="button">
+        <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
+          <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
+        </svg>
+      </button>
+    </div>
   );
 }
 
