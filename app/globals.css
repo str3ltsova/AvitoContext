@@ -89,6 +89,20 @@
   --animate-fade: fade 0.3s ease-out both;
 }
 
+@utility deal-skeleton {
+  background: linear-gradient(110deg, var(--color-disabled-bg) 35%, color-mix(in srgb, var(--color-disabled-bg) 50%, var(--color-line)) 50%, var(--color-disabled-bg) 65%);
+  background-size: 250% 100%;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: deal-skeleton-shimmer 1.8s linear infinite;
+  }
+}
+
+@keyframes deal-skeleton-shimmer {
+  from { background-position: 105% 0; }
+  to { background-position: -5% 0; }
+}
+
 @keyframes rise {
   from {
     opacity: 0;

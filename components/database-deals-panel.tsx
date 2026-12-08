@@ -165,7 +165,17 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
           </form>
         )
       ) : loading ? (
-        <p aria-live="polite" className="py-10 text-center text-caption text-secondary">{role === "landlord" ? "Загружаем объявления…" : "Загружаем данные аренды…"}</p>
+        <div role="status">
+          <span className="sr-only">{role === "landlord" ? "Загружаем объявления…" : "Загружаем данные аренды…"}</span>
+          <div aria-hidden="true" className="flex items-center gap-3 rounded-sheet bg-surface px-5 py-[23px] @lg:py-8">
+            <div className="size-20 flex-none rounded-card deal-skeleton" />
+            <div className="min-w-0 flex-1 space-y-2 pr-6">
+              <div className="h-7 w-2/5 rounded-pill deal-skeleton" />
+              <div className="h-5 w-3/4 rounded-control deal-skeleton" />
+              <div className="h-3 w-full rounded-control deal-skeleton" />
+            </div>
+          </div>
+        </div>
       ) : (
         <>
           {message ? <p aria-live="assertive" className="mt-4 rounded-card bg-danger-bg p-3 text-caption text-danger">{message}</p> : deals.length ? (
