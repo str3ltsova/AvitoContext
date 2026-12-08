@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-export function DealProfileMenu({ name, initials, accountMode }: { name: string; initials: string; accountMode: boolean }) {
+export function DealProfileMenu({ name, initials, accountMode, avatarSrc }: { name: string; initials: string; accountMode: boolean; avatarSrc?: string }) {
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -44,7 +44,7 @@ export function DealProfileMenu({ name, initials, accountMode }: { name: string;
     setOpen(false);
   }
 
-  const menuItemClass = "w-full rounded-control px-3 py-2 text-left text-button font-medium transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand";
+  const menuItemClass = "w-full rounded-control px-3 py-2 text-left text-body font-medium transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand";
 
   return (
     <div className="relative flex min-w-0 items-center" ref={rootRef}>
@@ -56,11 +56,14 @@ export function DealProfileMenu({ name, initials, accountMode }: { name: string;
         onClick={() => setOpen((current) => !current)}
         type="button"
       >
-        <span aria-hidden="true" className="flex size-10 flex-none items-center justify-center rounded-full bg-secondary-action text-button font-medium text-brand">{initials}</span>
+        <span aria-hidden="true" className="relative flex size-10 flex-none items-center justify-center overflow-hidden rounded-full bg-secondary-action text-button font-medium text-brand">
+          {avatarSrc ? <img alt="" className="absolute left-[-22px] top-[-16px] h-[107px] w-[84px] max-w-none" height={107} src={avatarSrc} width={84} /> : initials}
+        </span>
         <span className="truncate text-body font-medium">{name}</span>
+        <img alt="" aria-hidden="true" className="size-4 flex-none" height={16} src="/assets/icon-chevron.svg" width={16} />
       </button>
       {open && (
-        <div className="absolute left-0 top-full z-30 mt-1 min-w-48 rounded-card border border-line bg-canvas p-1 shadow-card" role="menu">
+        <div className="absolute left-0 top-full z-30 mt-1 min-w-[248px] rounded-card border border-line bg-canvas p-1 shadow-card" role="menu">
           <button className={`${menuItemClass} text-ink`} onClick={stayOnScreen} role="menuitem" type="button">Настройки</button>
           <button className={`${menuItemClass} text-ink`} onClick={stayOnScreen} role="menuitem" type="button">Поддержка</button>
           <div aria-hidden="true" className="my-1 border-t border-line" />

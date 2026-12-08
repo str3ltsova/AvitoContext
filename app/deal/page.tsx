@@ -40,7 +40,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
           <header className="flex-none bg-canvas">
             {!isEditing ? (
               <div className="flex h-14 items-center justify-between px-gutter @md:px-8">
-                <DealProfileMenu accountMode={accountMode} initials={role === "tenant" ? "АС" : "ИП"} name={role === "tenant" ? "Анна Смирнова" : "Игорь Петров"} />
+                <DealProfileMenu accountMode={accountMode} avatarSrc={role === "tenant" ? "/assets/avatar-anna.jpg" : undefined} initials={role === "tenant" ? "АС" : "ИП"} name={role === "tenant" ? "Анна Смирнова" : "Игорь Петров"} />
                 <DealHeaderActions />
               </div>
             ) : (
@@ -129,11 +129,6 @@ function DealHeaderActions() {
           <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
         </svg>
         <span className="absolute -right-0.5 -top-0.5 flex size-4 items-center justify-center rounded-full bg-danger text-[10px] font-medium leading-none text-white">2</span>
-      </button>
-      <button aria-label="Избранное" className="flex size-7 items-center justify-center text-brand transition-colors hover:opacity-70" type="button">
-        <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24">
-          <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
-        </svg>
       </button>
     </div>
   );
