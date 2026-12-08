@@ -72,7 +72,11 @@ export async function POST(request: NextRequest) {
 
   let input: DealInput;
   try {
-    input = (await request.json()) as DealInput;
+    const body: unknown = await request.json();
+    if (body === null || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Проверьте формат отправленных данных." }, { status: 400 });
+    }
+    input = body as DealInput;
   } catch {
     return NextResponse.json({ error: "Проверьте формат отправленных данных." }, { status: 400 });
   }
