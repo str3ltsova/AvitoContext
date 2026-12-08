@@ -9,7 +9,7 @@ export function DealDeleteButton({ dealId, returnHref }: { dealId: string; retur
   const [busy, setBusy] = useState(false);
 
   async function remove() {
-    if (busy || !window.confirm("Удалить эту сделку? Это действие нельзя отменить.")) return;
+    if (busy || !window.confirm("Удалить сделку и её сохранённые дубликаты? Это действие нельзя отменить.")) return;
     setBusy(true);
     try {
       const { data: { session } } = await getSupabaseBrowserClient().auth.getSession();

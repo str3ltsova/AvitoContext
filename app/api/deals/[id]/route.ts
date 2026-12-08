@@ -60,13 +60,25 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
   const identity = await getAuthorizedClient(request);
   if ("response" in identity) return identity.response;
   const { id } = await params;
-  const { data, error } = await identity.client
+  // The demo may contain several saved versions of the same deal. Remove
+  // those duplicates together so an older version does not reappear after
+  // deleting the visible card.
+  const { data: target, error: lookupError } = await identity.client
     .from("deals")
-    .delete()
+    .select("id, tenant_id, landlord_id, apartment, district")
     .eq("id", id)
-    .select("id")
     .maybeSingle();
+  if (lookupError) return NextResponse.json({ error: databaseErrorMessage(lookupError.message, "delete") }, { status: 400 });
+  if (!target) return NextResponse.json({ error: "Сделка не найдена или у вас нет доступа." }, { status: 404 });
+
+  const { count, error } = await identity.client
+    .from("deals")
+    .delete({ count: "exact" })
+    .eq("tenant_id", target.tenant_id)
+    .eq("landlord_id", target.landlord_id)
+    .eq("apartment", target.apartment)
+    .eq("district", target.district);
   if (error) return NextResponse.json({ error: databaseErrorMessage(error.message, "delete") }, { status: 400 });
-  if (!data) return NextResponse.json({ error: "Сделка не найдена или у вас нет доступа." }, { status: 404 });
-  return NextResponse.json({ deleted: data.id });
+  if (!count) return NextResponse.json({ error: "Сделка не найдена или у вас нет доступа." }, { status: 404 });
+  return NextResponse.json({ deleted: count });
 }
