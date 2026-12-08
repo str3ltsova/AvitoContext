@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNod
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { deal as sampleDeal } from "@/lib/deal";
+import { useDealAvailability } from "@/components/deal-availability";
 
 type DealRow = {
   id: string;
@@ -39,6 +40,7 @@ function formatMoveIn(value: string) {
 
 export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, children }: { editId?: string; editorBaseHref: string; returnHref: string; children?: ReactNode }) {
   const router = useRouter();
+  const { setHasDeals } = useDealAvailability();
   const initializedEditor = useRef("");
   const saveInFlight = useRef(false);
   const [deals, setDeals] = useState<DealRow[]>([]);
@@ -57,6 +59,7 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, childre
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Не удалось загрузить сделки.");
       setDeals(result.deals);
+      setHasDeals(result.deals.length > 0);
       setMessage("");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Не удалось загрузить данные.");
@@ -169,10 +172,11 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, childre
               {children}
               </>
             );
-          })() : <div className="mx-auto flex min-h-[260px] w-full max-w-7xl flex-col items-center justify-center rounded-sheet bg-surface px-6 py-10 text-center @md:min-h-[320px]">
-            <h2 className="text-heading-large font-medium">Аренды отсутствуют</h2>
-            <p className="mt-2 max-w-[297px] text-caption text-secondary">Когда появится аренда, здесь будут отображаться данные квартиры и условия сделки.</p>
-          </div>}
+          })() : <section className="mx-auto flex min-h-[260px] w-full max-w-7xl flex-col items-center justify-center px-6 text-center @md:min-h-[320px] @lg:min-h-0 @lg:rounded-sheet @lg:bg-surface @lg:px-10 @lg:py-12">
+            <img alt="" aria-hidden="true" className="size-[52px]" height={52} src="/assets/podgotovka.svg" width={52} />
+            <h2 className="mt-2 max-w-[253px] text-heading-large font-medium">Аренды отсутствуют</h2>
+            <p className="mt-2 max-w-[297px] text-caption text-secondary">Вернитесь в Авито Недвижимость, чтобы найти квартиру и начать новую аренду.</p>
+          </section>}
           {message && <p aria-live="assertive" className="mt-4 rounded-card bg-danger-bg p-3 text-caption text-danger">{message}</p>}
         </>
       )}

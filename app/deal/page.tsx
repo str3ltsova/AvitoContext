@@ -10,6 +10,7 @@ import { getScreenState } from "@/lib/screen-state";
 import { DatabaseDealsPanel } from "@/components/database-deals-panel";
 import { DealOverflowMenu } from "@/components/deal-overflow-menu";
 import { DealDeleteButton } from "@/components/deal-delete-button";
+import { DealAvailabilityProvider, DealPrimaryAction } from "@/components/deal-availability";
 
 type DealPageProps = {
   searchParams: Promise<{ state?: string | string[]; role?: string | string[]; layout?: string | string[]; mode?: string | string[]; account?: string | string[]; edit?: string | string[] }>;
@@ -32,6 +33,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
   return (
     <ScreenPreview responsive={layout === "responsive"}>
       <PhoneFrame>
+        <DealAvailabilityProvider>
         <NoWidows>
           <StatusBar />
           <header className="flex-none bg-canvas">
@@ -101,7 +103,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
             ) : (
               <>
                 <div className="mx-auto w-full max-w-7xl px-gutter pb-2 pt-2 @md:px-8 @md:pb-4 @md:pt-4 @lg:px-12">
-                  <Link className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 py-4 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed" href={chatHref}>Оформить договор</Link>
+                  {databaseMode ? <DealPrimaryAction chatHref={chatHref} /> : <Link className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 py-4 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed" href={chatHref}>Оформить договор</Link>}
                 </div>
                 <AppFooter active="deals" accountMode={accountMode} role={role} />
               </>
@@ -109,6 +111,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
             <HomeIndicator />
           </footer>
         </NoWidows>
+        </DealAvailabilityProvider>
         </PhoneFrame>
     </ScreenPreview>
   );
