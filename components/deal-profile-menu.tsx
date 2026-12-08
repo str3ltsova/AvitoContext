@@ -52,7 +52,7 @@ export function DealProfileMenu({ name, initials, accountMode, avatarSrc }: { na
         aria-expanded={open}
         aria-haspopup="menu"
         aria-label={`Профиль: ${name}`}
-        className="flex min-w-0 items-center gap-2 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="flex min-w-0 items-center gap-1 rounded-control text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         onClick={() => setOpen((current) => !current)}
         type="button"
       >
