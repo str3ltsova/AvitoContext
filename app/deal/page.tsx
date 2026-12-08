@@ -29,7 +29,8 @@ export default async function DealPage({ searchParams }: DealPageProps) {
   const editId = Array.isArray(edit) ? edit[0] : edit;
   const isEditing = Boolean(editId);
   const chatHref = `/chat?state=success&role=${role}${accountQuery}`;
-  const topLabel = isEditing ? "Предстоящие аренды" : databaseMode ? "Авито Недвижимость" : "Авито";
+  const topLabel = isEditing ? (role === "landlord" ? "Мои объявления" : "Предстоящие аренды") : databaseMode ? "Авито Недвижимость" : "Авито";
+  const pageTitle = isEditing ? (role === "landlord" ? "Изменить объявление" : "Изменить сделку") : role === "landlord" ? "Мои объявления" : "Предстоящие аренды";
 
   return (
     <ScreenPreview responsive={layout === "responsive"}>
@@ -45,7 +46,7 @@ export default async function DealPage({ searchParams }: DealPageProps) {
               </div>
             ) : (
               <div className="flex h-11 items-center justify-between px-gutter @md:px-8">
-                <Link aria-label="Вернуться к аренде" className="flex h-11 items-center gap-2 pr-3 text-body font-medium" href={returnHref}>
+                <Link aria-label={role === "landlord" ? "Вернуться к сделкам" : "Вернуться к аренде"} className="flex h-11 items-center gap-2 pr-3 text-body font-medium" href={returnHref}>
                   <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
                   {topLabel}
                 </Link>
@@ -53,13 +54,13 @@ export default async function DealPage({ searchParams }: DealPageProps) {
               </div>
             )}
             <div className="px-gutter pb-3 pt-2 @md:px-8 @md:pb-6 @md:pt-4 @lg:px-12">
-              <h1 className="text-heading-large font-medium">{isEditing ? "Изменить сделку" : "Предстоящие аренды"}</h1>
-              {!isEditing && <p className="mt-2 text-body text-secondary">{accountMode ? "Ваш объект и условия аренды" : "Проверьте данные перед составлением договора"}</p>}
+              <h1 className="text-heading-large font-medium">{pageTitle}</h1>
+              {!isEditing && <p className="mt-2 text-body text-secondary">{role === "landlord" ? "Ваши квартиры и запросы арендаторов" : accountMode ? "Ваш объект и условия аренды" : "Проверьте данные перед составлением договора"}</p>}
             </div>
           </header>
 
           <main className={`no-scrollbar min-h-0 flex-1 overflow-y-auto px-gutter pb-2 @md:px-8 @lg:px-12 ${isEditing ? "pt-3 @md:pt-6" : "pt-5 @md:pt-8"}`}>
-            {isEditing ? <DatabaseDealsPanel editId={editId} editorBaseHref={returnHref} returnHref={returnHref} /> : databaseMode ? <DatabaseDealsPanel editorBaseHref={returnHref} returnHref={returnHref}><PreparationPanel /></DatabaseDealsPanel> : state === "success" ? (
+            {isEditing ? <DatabaseDealsPanel editId={editId} editorBaseHref={returnHref} returnHref={returnHref} role={role} /> : databaseMode ? <DatabaseDealsPanel editorBaseHref={returnHref} returnHref={returnHref} role={role}><PreparationPanel /></DatabaseDealsPanel> : state === "success" ? (
               <>
                 <div className="mx-auto w-full max-w-7xl @lg:grid @lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] @lg:items-stretch @lg:gap-8 @xl:gap-12">
                 <article
@@ -106,9 +107,9 @@ export default async function DealPage({ searchParams }: DealPageProps) {
               </div>
             ) : (
               <>
-                <div className="mx-auto w-full max-w-7xl px-gutter pb-2 pt-2 @md:px-8 @md:pb-4 @md:pt-4 @lg:px-12">
+                {role === "tenant" && <div className="mx-auto w-full max-w-7xl px-gutter pb-2 pt-2 @md:px-8 @md:pb-4 @md:pt-4 @lg:px-12">
                   {databaseMode ? <DealPrimaryAction chatHref={chatHref} /> : <Link className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 py-4 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed" href={chatHref}>Оформить договор</Link>}
-                </div>
+                </div>}
                 <AppFooter active="deals" accountMode={accountMode} role={role} />
               </>
             )}

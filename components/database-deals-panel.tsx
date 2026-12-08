@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { deal as sampleDeal } from "@/lib/deal";
 import { useDealAvailability } from "@/components/deal-availability";
+import type { ChatRole } from "@/lib/chat";
 
 type DealRow = {
   id: string;
-  tenant_id: string;
+  tenant_id: string | null;
   landlord_id: string;
   apartment: string;
   district: string;
@@ -16,6 +17,7 @@ type DealRow = {
   move_in: string;
   current_stage: string;
   status: string;
+  service_status: "not_connected" | "invited" | "connected";
 };
 type DealForm = Pick<DealRow, "apartment" | "rent_amount" | "move_in" | "current_stage" | "status"> & { cityDistrict: string; streetAddress: string; floor: string; area: string };
 const blank: DealForm = { apartment: "", cityDistrict: "", streetAddress: "", floor: "", area: "", rent_amount: 45000, move_in: "", current_stage: "contract", status: "upcoming" };
@@ -38,7 +40,7 @@ function formatMoveIn(value: string) {
   return new Date(`${value}T12:00:00`).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" });
 }
 
-export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, children }: { editId?: string; editorBaseHref: string; returnHref: string; children?: ReactNode }) {
+export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, children }: { editId?: string; editorBaseHref: string; returnHref: string; role: ChatRole; children?: ReactNode }) {
   const router = useRouter();
   const { setHasDeals } = useDealAvailability();
   const initializedEditor = useRef("");
@@ -66,8 +68,15 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, childre
       }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Не удалось загрузить сделки.");
-      setDeals(result.deals);
-      setHasDeals(result.deals.length > 0);
+      const sortedDeals = [...result.deals].sort((left: DealRow, right: DealRow) => {
+        if (role === "landlord" && left.service_status !== right.service_status) {
+          const order = { invited: 0, connected: 1, not_connected: 2 };
+          return order[left.service_status] - order[right.service_status];
+        }
+        return 0;
+      });
+      setDeals(sortedDeals);
+      setHasDeals(sortedDeals.length > 0);
       setMessage("");
     } catch (error) {
       setHasDeals(null);
@@ -75,7 +84,7 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, childre
     } finally {
       setLoading(false);
     }
-  }, [router, setHasDeals]);
+  }, [role, router, setHasDeals]);
 
   useEffect(() => { void load(); }, [load]);
 
@@ -156,37 +165,47 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, childre
           </form>
         )
       ) : loading ? (
-        <p aria-live="polite" className="py-10 text-center text-caption text-secondary">Загружаем данные аренды…</p>
+        <p aria-live="polite" className="py-10 text-center text-caption text-secondary">{role === "landlord" ? "Загружаем объявления…" : "Загружаем данные аренды…"}</p>
       ) : (
         <>
-          {message ? <p aria-live="assertive" className="mt-4 rounded-card bg-danger-bg p-3 text-caption text-danger">{message}</p> : deals.length ? (() => {
-            const currentDeal = deals[0];
-            const property = currentDeal;
-            const badge = property.current_stage === "contract" ? "Необходим договор" : stageLabels[property.current_stage] ?? statusLabels[property.status] ?? "Предстоящая аренда";
-            const propertyAddress = parseAddress(currentDeal.district);
-            const location = [propertyAddress.cityDistrict, propertyAddress.streetAddress, propertyAddress.floor && `${propertyAddress.floor} этаж`, propertyAddress.area && `${propertyAddress.area} м²`].filter(Boolean).join(" · ");
-            const details = `${Number(currentDeal.rent_amount).toLocaleString("ru-RU")} ₽ в месяц, заезд ${formatMoveIn(currentDeal.move_in)}`;
+          {message ? <p aria-live="assertive" className="mt-4 rounded-card bg-danger-bg p-3 text-caption text-danger">{message}</p> : deals.length ? (
+            <div className={role === "landlord" ? "grid gap-3" : "grid gap-3"}>
+              {deals.map((currentDeal) => {
+                const propertyAddress = parseAddress(currentDeal.district);
+                const location = [propertyAddress.cityDistrict, propertyAddress.streetAddress, propertyAddress.floor && `${propertyAddress.floor} этаж`, propertyAddress.area && `${propertyAddress.area} м²`].filter(Boolean).join(" · ");
+                const details = `${Number(currentDeal.rent_amount).toLocaleString("ru-RU")} ₽ в месяц, заезд ${formatMoveIn(currentDeal.move_in)}`;
+                const badge = currentDeal.service_status === "not_connected"
+                  ? "Сервис не подключён"
+                  : currentDeal.service_status === "invited"
+                    ? role === "landlord" ? "Ожидает подтверждения" : "Приглашение отправлено"
+                    : currentDeal.current_stage === "contract" ? "Необходим договор" : stageLabels[currentDeal.current_stage] ?? statusLabels[currentDeal.status] ?? "Предстоящая аренда";
+                const cardLabel = role === "landlord" ? "Объявление о квартире" : "Предстоящая аренда";
+                const editLabel = role === "landlord" ? "Редактировать объявление" : "Редактировать предстоящую аренду";
+                const counterparty = currentDeal.tenant_id
+                  ? role === "landlord" ? "Арендатор · Анна Смирнова" : "Арендодатель · Игорь Петров"
+                  : "";
 
-            return (
-              <>
-              <article aria-label="Предстоящая аренда" className="relative mx-auto flex items-center gap-3 rounded-sheet bg-surface py-[23px] pl-[17px] pr-14 @md:px-6 @md:pr-16 @lg:py-8" key={currentDeal.id}>
-                <img alt="Интерьер однокомнатной квартиры" className="size-20 flex-none rounded-card object-cover" height={80} src="/assets/apartment-photo.png" width={80} />
-                <div className="min-w-0 flex-1">
-                  <span className="inline-flex min-h-9 items-center rounded-pill bg-secondary-action px-6 text-button-small font-medium text-brand">{badge}</span>
-                  <h2 className="break-words text-heading-small font-medium">{property.apartment}</h2>
-                  <p className="break-words text-caption text-secondary">{location} · {details}</p>
-                </div>
-                <button aria-label="Редактировать предстоящую аренду" className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-pill bg-canvas text-secondary transition-colors hover:bg-secondary-action hover:text-brand focus-visible:outline-2 focus-visible:outline-brand @md:right-4 @md:top-4" onClick={() => openEditor(currentDeal ?? undefined)} title="Редактировать аренду" type="button">
-                  <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24"><path d="m14.5 6.5 3 3M4 20l4.25-.85L19.1 8.3a2.12 2.12 0 0 0-3-3L5.25 16.15 4 20Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" /></svg>
-                </button>
-              </article>
-              {children}
-              </>
-            );
-          })() : <section className="mx-auto my-auto flex min-h-[260px] w-full max-w-7xl flex-col items-center justify-center px-6 text-center @md:min-h-[320px] @lg:min-h-0 @lg:rounded-sheet @lg:bg-surface @lg:px-10 @lg:py-12">
+                return (
+                  <article aria-label={cardLabel} className="relative mx-auto flex w-full items-center gap-3 rounded-sheet bg-surface py-[23px] pl-[17px] pr-14 @md:px-6 @md:pr-16 @lg:py-8" key={currentDeal.id}>
+                    <img alt="Интерьер квартиры" className="size-20 flex-none rounded-card object-cover" height={80} src="/assets/apartment-photo.png" width={80} />
+                    <div className="min-w-0 flex-1">
+                      <span className="inline-flex min-h-9 items-center rounded-pill bg-secondary-action px-6 text-button-small font-medium text-brand">{badge}</span>
+                      <h2 className="break-words text-heading-small font-medium">{currentDeal.apartment}</h2>
+                      {counterparty && <p className="text-caption text-secondary">{counterparty}</p>}
+                      <p className="break-words text-caption text-secondary">{location} · {details}</p>
+                    </div>
+                    <button aria-label={editLabel} className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-pill bg-canvas text-secondary transition-colors hover:bg-secondary-action hover:text-brand focus-visible:outline-2 focus-visible:outline-brand @md:right-4 @md:top-4" onClick={() => openEditor(currentDeal)} title={editLabel} type="button">
+                      <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24"><path d="m14.5 6.5 3 3M4 20l4.25-.85L19.1 8.3a2.12 2.12 0 0 0-3-3L5.25 16.15 4 20Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" /></svg>
+                    </button>
+                  </article>
+                );
+              })}
+              {role === "tenant" && children}
+            </div>
+          ) : <section className="mx-auto my-auto flex min-h-[260px] w-full max-w-7xl flex-col items-center justify-center px-6 text-center @md:min-h-[320px] @lg:min-h-0 @lg:rounded-sheet @lg:bg-surface @lg:px-10 @lg:py-12">
             <img alt="" aria-hidden="true" className="size-[52px]" height={52} src="/assets/podgotovka.svg" width={52} />
-            <h2 className="mt-2 whitespace-nowrap text-heading-large font-medium">Аренды отсутствуют</h2>
-            <p className="mt-2 max-w-[297px] text-caption text-secondary">Вернитесь в Авито Недвижимость, чтобы найти квартиру и начать новую аренду.</p>
+            <h2 className="mt-2 whitespace-nowrap text-heading-large font-medium">{role === "landlord" ? "Объявлений нет" : "Аренды отсутствуют"}</h2>
+            <p className="mt-2 max-w-[297px] text-caption text-secondary">{role === "landlord" ? "Здесь появятся ваши объекты и приглашения в Авито Контекст." : "Вернитесь в Авито Недвижимость, чтобы найти квартиру и начать новую аренду."}</p>
           </section>}
         </>
       )}

@@ -43,9 +43,21 @@ export async function GET(request: NextRequest) {
   const column = identity.profile.role === "tenant" ? "tenant_id" : "landlord_id";
   const { data, error } = await identity.client
     .from("deals")
-    .select("id, tenant_id, landlord_id, apartment, district, rent_amount, move_in, current_stage, status, created_at, updated_at")
+    .select("id, tenant_id, landlord_id, apartment, district, rent_amount, move_in, current_stage, status, service_status, created_at, updated_at")
     .eq(column, identity.user.id)
     .order("created_at", { ascending: false });
+
+  // Keep the empty tenant screen usable while a deployed Supabase project is
+  // waiting for the service invitation migration. Legacy rows still load.
+  if (error && /service_status/i.test(error.message) && (error.code === "42703" || error.code === "PGRST204")) {
+    const legacy = await identity.client
+      .from("deals")
+      .select("id, tenant_id, landlord_id, apartment, district, rent_amount, move_in, current_stage, status, created_at, updated_at")
+      .eq(column, identity.user.id)
+      .order("created_at", { ascending: false });
+    if (legacy.error) return NextResponse.json({ error: databaseErrorMessage(legacy.error.message, "load") }, { status: 500 });
+    return NextResponse.json({ deals: (legacy.data ?? []).map((deal) => ({ ...deal, service_status: "connected" })), role: identity.profile.role });
+  }
 
   if (error) return NextResponse.json({ error: databaseErrorMessage(error.message, "load") }, { status: 500 });
   return NextResponse.json({ deals: data ?? [], role: identity.profile.role });

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
+import { ProfileAvatar } from "@/components/profile-avatar";
 
 export function DealProfileMenu({ name, initials, accountMode, avatarSrc }: { name: string; initials: string; accountMode: boolean; avatarSrc?: string }) {
   const router = useRouter();
@@ -56,15 +57,7 @@ export function DealProfileMenu({ name, initials, accountMode, avatarSrc }: { na
         onClick={() => setOpen((current) => !current)}
         type="button"
       >
-        <span aria-hidden="true" className="relative mr-3 flex size-10 flex-none items-center justify-center overflow-hidden rounded-full bg-secondary-action text-button font-medium text-brand">
-          {avatarSrc ? (
-            avatarSrc.endsWith("avatar-anna.jpg") ? (
-              <img alt="" className="absolute left-[-22px] top-[-16px] h-[99px] w-[84px] max-w-none" height={99} src={avatarSrc} width={84} />
-            ) : (
-              <img alt="" className="size-full object-cover" height={40} src={avatarSrc} width={40} />
-            )
-          ) : initials}
-        </span>
+        <span className="mr-3"><ProfileAvatar initials={initials} size={40} src={avatarSrc ?? null} /></span>
         <span className="truncate text-heading-small font-medium">{name.split(" ")[0]}</span>
         <img alt="" aria-hidden="true" className="ml-1 size-6 flex-none" height={24} src="/assets/icon-chevron.svg" width={24} />
       </button>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ConnectHero } from "@/components/connect-hero";
+import { ConnectServiceButton } from "@/components/connect-service-button";
 import { DocIcon, HomeIcon, KeyIcon, MoveIcon } from "@/components/connect-icons";
 import { NoWidows } from "@/components/no-widows";
 import { HomeIndicator, PhoneFrame, StatusBar } from "@/components/phone-frame";
@@ -94,12 +95,7 @@ export default async function ConnectPage({ searchParams }: ConnectPageProps) {
                 Подключаем…
               </button>
             ) : (
-              <Link
-                className={`${buttonBase} min-h-13 bg-primary py-4 text-on-primary hover:bg-primary-pressed active:bg-primary-pressed`}
-                href={dealHref}
-              >
-                Подключить сервис
-              </Link>
+              <ConnectServiceButton accountMode={accountMode} href={dealHref} role={role} />
             )}
           </div>
           <div className="mx-auto w-full max-w-xl px-gutter pb-1">

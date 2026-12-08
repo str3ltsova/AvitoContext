@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChatConversation } from "@/components/chat-conversation";
+import { ProfileAvatar } from "@/components/profile-avatar";
 import { MessageComposer } from "@/components/message-composer";
 import { PhoneFrame } from "@/components/phone-frame";
 import { ScreenPreview } from "@/components/screen-preview";
@@ -69,23 +70,7 @@ function ConversationHeader({ counterpart, role, accountMode }: { counterpart: C
           <p className="text-caption text-accent-green">В сети</p>
         </div>
 
-        {counterpart.avatar ? (
-          <img
-            alt="Фото профиля"
-            className="size-10 flex-none rounded-pill object-cover"
-            height={40}
-            src={counterpart.avatar}
-            width={40}
-          />
-        ) : (
-          <span
-            aria-label="Фото профиля"
-            className="flex size-10 flex-none items-center justify-center rounded-pill bg-secondary-action text-body font-medium text-brand"
-            role="img"
-          >
-            {counterpart.initials}
-          </span>
-        )}
+        <ProfileAvatar initials={counterpart.initials} label="Фото профиля" size={40} src={counterpart.avatar} />
       </div>
 
       <div className="border-t border-line">

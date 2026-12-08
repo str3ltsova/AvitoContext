@@ -71,13 +71,14 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
   if (lookupError) return NextResponse.json({ error: databaseErrorMessage(lookupError.message, "delete") }, { status: 400 });
   if (!target) return NextResponse.json({ error: "Сделка не найдена или у вас нет доступа." }, { status: 404 });
 
-  const { count, error } = await identity.client
+  let deletion = identity.client
     .from("deals")
     .delete({ count: "exact" })
-    .eq("tenant_id", target.tenant_id)
     .eq("landlord_id", target.landlord_id)
     .eq("apartment", target.apartment)
     .eq("district", target.district);
+  deletion = target.tenant_id === null ? deletion.is("tenant_id", null) : deletion.eq("tenant_id", target.tenant_id);
+  const { count, error } = await deletion;
   if (error) return NextResponse.json({ error: databaseErrorMessage(error.message, "delete") }, { status: 400 });
   if (!count) return NextResponse.json({ error: "Сделка не найдена или у вас нет доступа." }, { status: 404 });
   return NextResponse.json({ deleted: count });
