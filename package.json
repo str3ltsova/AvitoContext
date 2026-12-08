@@ -13,6 +13,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "verify:kt3": "node --env-file=.env.local scripts/verify-kt3-rls.mjs",
     "screenshots": "node scripts/capture-screens.mjs"
   },
   "dependencies": {
