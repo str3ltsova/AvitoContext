@@ -19,10 +19,15 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Перезапустить сценарий может только участник сделки." }, { status: 403 });
   }
 
+  const { error: notificationError } = await auth.client.rpc("kt3_clear_demo_notifications");
+  if (notificationError) {
+    return NextResponse.json({ error: "Не удалось очистить уведомления сценария. Примените миграцию очистки и попробуйте снова." }, { status: 409 });
+  }
+
   const { data: resetCount, error } = await auth.client.rpc("kt3_reset_demo_scenario");
   if (error) {
     const message = error.code === "PGRST202" || error.code === "42883"
-      ? "Сброс сценария ещё не подключён к базе. Примените миграцию сброса и попробуйте снова."
+      ? "Сброс сценария еще не подключен к базе. Примените миграцию сброса и попробуйте снова."
       : databaseErrorMessage(error.message);
     return NextResponse.json({ error: message }, { status: 409 });
   }

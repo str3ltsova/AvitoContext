@@ -22,7 +22,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: "Профиль не найден." }, { status: 403 });
   }
   if (profile.role !== "tenant" && profile.role !== "landlord") {
-    return NextResponse.json({ error: "Для аккаунта ещё не назначена роль участника сделки." }, { status: 403 });
+    return NextResponse.json({ error: "Для аккаунта еще не назначена роль участника сделки." }, { status: 403 });
   }
 
   return NextResponse.json({ role: profile.role });

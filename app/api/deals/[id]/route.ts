@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { notifyOtherParticipant } from "@/lib/deal-notifications";
 import { databaseErrorMessage } from "@/lib/supabase/api-response";
 import { getRequestSupabase } from "@/lib/supabase/request";
 
@@ -23,7 +24,7 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Проверьте формат отправленных данных." }, { status: 400 });
   }
 
-  const allowed = ["apartment", "district", "rent_amount", "move_in", "current_stage", "status"] as const;
+  const allowed = ["apartment", "district", "address", "area_sqm", "rent_amount", "move_in", "current_stage", "status", "photo_urls"] as const;
   const changes = Object.fromEntries(allowed.filter((key) => key in input).map((key) => [key, input[key]]));
   if (!Object.keys(changes).length) return NextResponse.json({ error: "Нет данных для изменения." }, { status: 400 });
   if ("apartment" in changes && (typeof changes.apartment !== "string" || changes.apartment.trim().length < 3 || changes.apartment.trim().length > 120)) {
@@ -31,6 +32,12 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   }
   if ("district" in changes && (typeof changes.district !== "string" || changes.district.trim().length < 2 || changes.district.trim().length > 120)) {
     return NextResponse.json({ error: "Укажите адрес длиной от 2 до 120 символов." }, { status: 400 });
+  }
+  if ("address" in changes && (typeof changes.address !== "string" || changes.address.trim().length < 2 || changes.address.trim().length > 120)) {
+    return NextResponse.json({ error: "Укажите улицу, дом и квартиру: от 2 до 120 символов." }, { status: 400 });
+  }
+  if ("area_sqm" in changes && (typeof changes.area_sqm !== "number" || !Number.isFinite(changes.area_sqm) || changes.area_sqm < 1 || changes.area_sqm > 10000)) {
+    return NextResponse.json({ error: "Площадь должна быть от 1 до 10 000 м²." }, { status: 400 });
   }
   if ("rent_amount" in changes && (typeof changes.rent_amount !== "number" || !Number.isFinite(changes.rent_amount) || changes.rent_amount < 1 || changes.rent_amount > 100_000_000)) {
     return NextResponse.json({ error: "Укажите сумму аренды от 1 до 100 000 000 ₽." }, { status: 400 });
@@ -44,6 +51,20 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   if ("status" in changes && !["upcoming", "active", "completed", "cancelled"].includes(String(changes.status))) {
     return NextResponse.json({ error: "Выберите один из доступных статусов." }, { status: 400 });
   }
+  if ("photo_urls" in changes && (!Array.isArray(changes.photo_urls) || changes.photo_urls.length > 10 || changes.photo_urls.some((url) => typeof url !== "string" || url.length > 2048 || !url.startsWith("https://")))) {
+    return NextResponse.json({ error: "Проверьте список фотографий." }, { status: 400 });
+  }
+
+  const { data: currentDeal, error: currentDealError } = await identity.client
+    .from("deals")
+    .select("id, tenant_id, landlord_id, apartment, district, address, area_sqm, rent_amount, move_in, current_stage, status")
+    .eq("id", id)
+    .maybeSingle();
+  if (currentDealError || !currentDeal) return NextResponse.json({ error: "Сделка не найдена или у вас нет доступа." }, { status: 404 });
+  if (currentDeal.tenant_id !== identity.user.id && currentDeal.landlord_id !== identity.user.id) return NextResponse.json({ error: "Нет доступа к этой сделке." }, { status: 403 });
+
+  const watchedKeys = ["apartment", "district", "address", "area_sqm", "rent_amount", "move_in", "current_stage", "status"] as const;
+  const changedKeys = watchedKeys.filter((key) => key in changes && changes[key] !== currentDeal[key]);
 
   const { data, error } = await identity.client
     .from("deals")
@@ -53,6 +74,32 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
     .maybeSingle();
   if (error) return NextResponse.json({ error: databaseErrorMessage(error.message) }, { status: 400 });
   if (!data) return NextResponse.json({ error: "Сделка не найдена или у вас нет доступа." }, { status: 404 });
+
+  if (changedKeys.length) {
+    const stageNames: Record<string, string> = { contract: "подготовка договора", move: "переезд", acceptance: "приемка квартиры", house: "проживание" };
+    const statusNames: Record<string, string> = { upcoming: "предстоит", active: "активна", completed: "завершена", cancelled: "отменена" };
+    const messages = changedKeys.map((key) => {
+      if (key === "current_stage") return `Этап сделки: ${stageNames[String(changes.current_stage)] ?? String(changes.current_stage)}.`;
+      if (key === "status") return `Статус аренды: ${statusNames[String(changes.status)] ?? String(changes.status)}.`;
+      if (key === "rent_amount") return `Размер аренды изменен: ${Number(changes.rent_amount).toLocaleString("ru-RU")} ₽.`;
+      if (key === "move_in") return `Дата заезда изменена: ${String(changes.move_in)}.`;
+      if (key === "district" || key === "address") return "Обновлен адрес объекта.";
+      return "Обновлены данные объекта.";
+    });
+    const recipientRole = currentDeal.tenant_id === identity.user.id ? "landlord" : "tenant";
+    const stage = String(changes.current_stage ?? currentDeal.current_stage ?? "contract");
+    const href = changedKeys.includes("current_stage") && stage === "contract"
+      ? `/contract?role=${recipientRole}&mode=database&account=1&deal=${encodeURIComponent(id)}&step=terms`
+      : changedKeys.includes("current_stage") && ["move", "acceptance"].includes(stage)
+        ? `/plan?role=${recipientRole}&account=1&deal=${encodeURIComponent(id)}`
+        : `/deal?state=success&role=${recipientRole}&mode=database&account=1&deal=${encodeURIComponent(id)}`;
+    await notifyOtherParticipant(identity.client, currentDeal, identity.user.id, {
+      kind: "deal_updated",
+      title: "Обновилась информация по сделке",
+      body: `${currentDeal.apartment}: ${messages.join(" ")}`,
+      href,
+    });
+  }
   return NextResponse.json({ id: data.id });
 }
 
@@ -60,26 +107,14 @@ export async function DELETE(request: NextRequest, { params }: RouteContext) {
   const identity = await getAuthorizedClient(request);
   if ("response" in identity) return identity.response;
   const { id } = await params;
-  // The demo may contain several saved versions of the same deal. Remove
-  // those duplicates together so an older version does not reappear after
-  // deleting the visible card.
-  const { data: target, error: lookupError } = await identity.client
+  const { data, error } = await identity.client
     .from("deals")
-    .select("id, tenant_id, landlord_id, apartment, district")
+    .delete()
     .eq("id", id)
+    .eq("landlord_id", identity.user.id)
+    .select("id")
     .maybeSingle();
-  if (lookupError) return NextResponse.json({ error: databaseErrorMessage(lookupError.message, "delete") }, { status: 400 });
-  if (!target) return NextResponse.json({ error: "Сделка не найдена или у вас нет доступа." }, { status: 404 });
-
-  let deletion = identity.client
-    .from("deals")
-    .delete({ count: "exact" })
-    .eq("landlord_id", target.landlord_id)
-    .eq("apartment", target.apartment)
-    .eq("district", target.district);
-  deletion = target.tenant_id === null ? deletion.is("tenant_id", null) : deletion.eq("tenant_id", target.tenant_id);
-  const { count, error } = await deletion;
   if (error) return NextResponse.json({ error: databaseErrorMessage(error.message, "delete") }, { status: 400 });
-  if (!count) return NextResponse.json({ error: "Сделка не найдена или у вас нет доступа." }, { status: 404 });
-  return NextResponse.json({ deleted: count });
+  if (!data) return NextResponse.json({ error: "Квартира не найдена или у вас нет доступа." }, { status: 404 });
+  return NextResponse.json({ deleted: data.id });
 }
