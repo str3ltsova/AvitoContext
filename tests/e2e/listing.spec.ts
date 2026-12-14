@@ -53,7 +53,7 @@ test("арендодатель создаёт объявление, видит �
   await save.click();
   const card = page.getByRole("article", { name: "Объявление о квартире" });
   await expect(card).toContainText(title);
-  await expect(card).toContainText("Сервис не подключён");
+  await expect(card).toContainText("Сервис не подключен");
 
   await card.getByRole("button", { name: "Редактировать объявление" }).click();
   await page.getByLabel("Название").fill(updatedTitle);

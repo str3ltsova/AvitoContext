@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAccountApi } from "@/lib/account-api";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -18,12 +19,13 @@ type DealRow = {
   current_stage: string;
   status: string;
   service_status: "not_connected" | "invited" | "connected";
+  photo_urls: string[];
 };
 type DealForm = Pick<DealRow, "apartment" | "rent_amount" | "move_in" | "current_stage" | "status"> & { cityDistrict: string; streetAddress: string; floor: string; area: string };
 const blank: DealForm = { apartment: "", cityDistrict: "", streetAddress: "", floor: "", area: "", rent_amount: 45000, move_in: "", current_stage: "contract", status: "upcoming" };
 const fieldClassName = "min-h-11 w-full rounded-pill bg-surface px-4 text-body text-ink outline-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
-const stageLabels: Record<string, string> = { contract: "Подготовка договора", move: "Подготовка к переезду", acceptance: "Приёмка квартиры", house: "Паспорт дома" };
-const statusLabels: Record<string, string> = { upcoming: "Предстоящая аренда", active: "Идёт аренда", completed: "Аренда завершена", cancelled: "Аренда отменена" };
+const stageLabels: Record<string, string> = { contract: "Подготовка договора", move: "Подготовка к переезду", acceptance: "Приемка квартиры", house: "Паспорт дома" };
+const statusLabels: Record<string, string> = { upcoming: "Предстоящая аренда", active: "Идет аренда", completed: "Аренда завершена", cancelled: "Аренда отменена" };
 const sampleForm: DealForm = { apartment: sampleDeal.apartment, cityDistrict: "Санкт-Петербург, Петроградский район", streetAddress: "Большая Пушкарская, дом 12, кв. 34", floor: "5", area: "38", rent_amount: 45000, move_in: "2026-11-20", current_stage: "contract", status: "upcoming" };
 
 function parseAddress(value: string) {
@@ -47,6 +49,10 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
   const saveInFlight = useRef(false);
   const [deals, setDeals] = useState<DealRow[]>([]);
   const [form, setForm] = useState<DealForm>(editId === "new" ? sampleForm : blank);
+  const [photoFiles, setPhotoFiles] = useState<File[]>([]);
+  const [photoUrls, setPhotoUrls] = useState<string[]>([]);
+  const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
+  const [photosChanged, setPhotosChanged] = useState(false);
   const editing = editId ?? "";
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -58,12 +64,12 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { router.replace("/auth"); return; }
       let accessToken = session.access_token;
-      let response = await fetch("/api/deals", { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
+      let response = await fetchAccountApi("/api/deals", { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
       if (response.status === 401) {
         const { data } = await supabase.auth.refreshSession();
         if (!data.session) { router.replace("/auth"); return; }
         accessToken = data.session.access_token;
-        response = await fetch("/api/deals", { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
+        response = await fetchAccountApi("/api/deals", { headers: { Authorization: `Bearer ${accessToken}` }, cache: "no-store" });
       }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Не удалось загрузить сделки.");
@@ -93,12 +99,18 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
     if (!editing) {
       initializedEditor.current = "";
       setForm(blank);
+      setPhotoFiles([]);
+      setPhotoUrls([]);
+      setPhotosChanged(false);
       return;
     }
     if (editing === "new") {
       if (initializedEditor.current !== editing) {
         initializedEditor.current = editing;
         setForm(sampleForm);
+        setPhotoFiles([]);
+        setPhotoUrls([]);
+        setPhotosChanged(false);
       }
       return;
     }
@@ -106,8 +118,33 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
     if (selected && initializedEditor.current !== editing) {
       initializedEditor.current = editing;
       setForm({ apartment: selected.apartment, ...parseAddress(selected.district), rent_amount: Number(selected.rent_amount), move_in: selected.move_in, current_stage: selected.current_stage, status: selected.status });
+      setPhotoFiles([]);
+      setPhotoUrls(selected.photo_urls ?? []);
+      setPhotosChanged(false);
     }
   }, [deals, editing]);
+
+  useEffect(() => {
+    const previews = photoFiles.map((file) => URL.createObjectURL(file));
+    setPhotoPreviews(previews);
+    return () => previews.forEach((url) => URL.revokeObjectURL(url));
+  }, [photoFiles]);
+
+  function choosePhotos(files: FileList | null) {
+    if (!files) return;
+    const selected = Array.from(files);
+    if (selected.some((file) => !["image/jpeg", "image/png", "image/webp", "image/avif"].includes(file.type))) {
+      setMessage("Выберите изображения в формате JPG, PNG, WebP или AVIF.");
+      return;
+    }
+    if (selected.some((file) => file.size > 10 * 1024 * 1024)) {
+      setMessage("Размер каждой фотографии должен быть меньше 10 МБ.");
+      return;
+    }
+    setMessage("");
+    setPhotoFiles((current) => [...current, ...selected].slice(0, Math.max(0, 10 - photoUrls.length)));
+    setPhotosChanged(true);
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,13 +156,34 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
       const { data: { session } } = await getSupabaseBrowserClient().auth.getSession();
       if (!session) { router.replace("/auth"); return; }
       const updatingExistingDeal = Boolean(editing) && editing !== "new";
-      const response = await fetch(updatingExistingDeal ? `/api/deals/${editing}` : "/api/deals", {
+      const response = await fetchAccountApi(updatingExistingDeal ? `/api/deals/${editing}` : "/api/deals", {
         method: updatingExistingDeal ? "PATCH" : "POST",
         headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ apartment: form.apartment, district: serializeAddress(form), rent_amount: form.rent_amount, move_in: form.move_in, current_stage: form.current_stage, status: form.status }),
+        body: JSON.stringify({ apartment: form.apartment, district: serializeAddress(form), address: form.streetAddress, area_sqm: Number(form.area), rent_amount: form.rent_amount, move_in: form.move_in, current_stage: form.current_stage, status: form.status }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Не удалось сохранить сделку.");
+      const savedId = result.id ?? editing;
+      const uploadedUrls: string[] = [];
+      if (photoFiles.length) {
+        const supabase = getSupabaseBrowserClient();
+        for (const file of photoFiles) {
+          const safeName = file.name.replace(/[^\p{L}\p{N}._-]/gu, "_");
+          const path = `${session.user.id}/${savedId}/${crypto.randomUUID()}-${safeName}`;
+          const { error: uploadError } = await supabase.storage.from("deal-photos").upload(path, file, { contentType: file.type, upsert: false });
+          if (uploadError) throw new Error("Не удалось загрузить фотографии. Проверьте подключение и повторите сохранение.");
+          uploadedUrls.push(supabase.storage.from("deal-photos").getPublicUrl(path).data.publicUrl);
+        }
+      }
+      if (photosChanged) {
+        const photoResponse = await fetchAccountApi(`/api/deals/${savedId}`, {
+          method: "PATCH",
+          headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ photo_urls: [...photoUrls, ...uploadedUrls] }),
+        });
+        const photoResult = await photoResponse.json();
+        if (!photoResponse.ok) throw new Error(photoResult.error ?? "Не удалось сохранить фотографии.");
+      }
       await load();
       router.replace(returnHref);
       router.refresh();
@@ -150,6 +208,21 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
           <p aria-live="polite" className="rounded-card bg-surface p-5 text-caption text-secondary">Не удалось найти эту сделку в вашем аккаунте.</p>
         ) : (
           <form className="grid gap-4 @md:grid-cols-2" id="deal-editor-form" onSubmit={save}>
+            <section aria-label="Фотографии квартиры" className="grid gap-2 @md:col-span-2">
+              <h2 className="text-caption font-medium">Фотографии</h2>
+              <div className="flex flex-wrap gap-2">
+                {photoUrls.map((url, index) => <PhotoThumb key={`${url}-${index}`} onRemove={() => { setPhotoUrls((current) => current.filter((_, itemIndex) => itemIndex !== index)); setPhotosChanged(true); }} src={url} />)}
+                {photoPreviews.map((url, index) => <PhotoThumb key={`${url}-${index}`} onRemove={() => { setPhotoFiles((current) => current.filter((_, itemIndex) => itemIndex !== index)); setPhotosChanged(true); }} src={url} />)}
+                {photoUrls.length + photoFiles.length < 10 && (
+                  <label className="flex size-24 cursor-pointer items-center justify-center rounded-control border border-dashed border-secondary bg-surface text-secondary transition-colors hover:border-brand hover:text-brand">
+                    <span aria-hidden="true" className="text-3xl leading-none">+</span>
+                    <span className="sr-only">Добавить фотографии</span>
+                    <input accept="image/jpeg,image/png,image/webp,image/avif" className="sr-only" multiple onChange={(event) => { choosePhotos(event.currentTarget.files); event.currentTarget.value = ""; }} type="file" />
+                  </label>
+                )}
+              </div>
+              <p className="text-caption text-secondary">До 10 фото, JPG, PNG, WebP или AVIF, до 10 МБ каждое</p>
+            </section>
             <label className="grid gap-1 text-caption">Название<input className={`${fieldClassName} mt-1`} maxLength={120} minLength={3} onChange={(e) => setForm({ ...form, apartment: e.target.value })} required value={form.apartment} /></label>
             <label className="grid gap-1 text-caption">Город и район<input className={fieldClassName} maxLength={44} minLength={2} onChange={(e) => setForm({ ...form, cityDistrict: e.target.value })} placeholder="Санкт-Петербург, Петроградский район" required value={form.cityDistrict} /></label>
             <label className="grid gap-1 text-caption @md:col-span-2">Улица, дом и квартира<input className={fieldClassName} maxLength={44} minLength={2} onChange={(e) => setForm({ ...form, streetAddress: e.target.value })} placeholder="Большая Пушкарская, дом 12, кв. 34" required value={form.streetAddress} /></label>
@@ -186,7 +259,7 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
                 const location = [propertyAddress.cityDistrict, propertyAddress.streetAddress, propertyAddress.floor && `${propertyAddress.floor} этаж`, propertyAddress.area && `${propertyAddress.area} м²`].filter(Boolean).join(" · ");
                 const details = `${Number(currentDeal.rent_amount).toLocaleString("ru-RU")} ₽ в месяц, заезд ${formatMoveIn(currentDeal.move_in)}`;
                 const badge = currentDeal.service_status === "not_connected"
-                  ? "Сервис не подключён"
+                  ? "Сервис не подключен"
                   : currentDeal.service_status === "invited"
                     ? role === "landlord" ? "Ожидает подтверждения" : "Приглашение отправлено"
                     : currentDeal.current_stage === "contract" ? "Необходим договор" : stageLabels[currentDeal.current_stage] ?? statusLabels[currentDeal.status] ?? "Предстоящая аренда";
@@ -197,8 +270,9 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
                   : "";
 
                 return (
-                  <article aria-label={cardLabel} className="relative mx-auto flex w-full items-center gap-3 rounded-sheet bg-surface py-[23px] pl-[17px] pr-14 @md:px-6 @md:pr-16 @lg:py-8" key={currentDeal.id}>
-                    <img alt="Интерьер квартиры" className="size-20 flex-none rounded-card object-cover" height={80} src="/assets/apartment-photo.png" width={80} />
+                  <div className="grid gap-3" key={currentDeal.id}>
+                  <article aria-label={cardLabel} className="relative mx-auto flex w-full items-center gap-3 rounded-sheet bg-surface py-[23px] pl-[17px] pr-14 @md:px-6 @md:pr-16 @lg:py-8">
+                    <img alt="Интерьер квартиры" className="size-20 flex-none rounded-card object-cover" height={80} src={currentDeal.photo_urls?.[0] ?? "/assets/apartment-photo.png"} width={80} />
                     <div className="min-w-0 flex-1">
                       <span className="inline-flex min-h-9 items-center rounded-pill bg-secondary-action px-6 text-button-small font-medium text-brand">{badge}</span>
                       <h2 className="break-words text-heading-small font-medium">{currentDeal.apartment}</h2>
@@ -209,6 +283,12 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
                       <svg aria-hidden="true" className="size-5" fill="none" viewBox="0 0 24 24"><path d="m14.5 6.5 3 3M4 20l4.25-.85L19.1 8.3a2.12 2.12 0 0 0-3-3L5.25 16.15 4 20Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" /></svg>
                     </button>
                   </article>
+                  {role === "landlord" && currentDeal.service_status === "connected" && (
+                    <a className="-mt-1 flex min-h-12 items-center justify-center rounded-button bg-primary px-6 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed" href={`/contract?role=${role}&mode=database&account=1&deal=${encodeURIComponent(currentDeal.id)}`}>
+                      Оформить договор
+                    </a>
+                  )}
+                  </div>
                 );
               })}
               {role === "tenant" && children}
@@ -221,5 +301,15 @@ export function DatabaseDealsPanel({ editId, editorBaseHref, returnHref, role, c
         </>
       )}
     </section>
+  );
+}
+
+function PhotoThumb({ src, onRemove }: { src: string; onRemove: () => void }) {
+  return (
+    <div className="relative size-24 overflow-hidden rounded-control bg-surface">
+      {/* Uploaded listing photos and local previews share the same thumbnail. */}
+      <img alt="Фотография квартиры" className="size-full object-cover" src={src} />
+      <button aria-label="Удалить фотографию" className="absolute right-1 top-1 flex size-6 items-center justify-center rounded-full bg-primary text-sm text-on-primary" onClick={onRemove} type="button">×</button>
+    </div>
   );
 }

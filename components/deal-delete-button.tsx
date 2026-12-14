@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAccountApi } from "@/lib/account-api";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
@@ -9,7 +10,7 @@ export function DealDeleteButton({ dealId, returnHref }: { dealId: string; retur
   const [busy, setBusy] = useState(false);
 
   async function remove() {
-    if (busy || !window.confirm("Удалить сделку и её сохранённые дубликаты? Это действие нельзя отменить.")) return;
+    if (busy || !window.confirm("Удалить эту квартиру? Это действие нельзя отменить.")) return;
     setBusy(true);
     try {
       const { data: { session } } = await getSupabaseBrowserClient().auth.getSession();
@@ -17,7 +18,7 @@ export function DealDeleteButton({ dealId, returnHref }: { dealId: string; retur
         router.replace("/auth");
         return;
       }
-      const response = await fetch(`/api/deals/${dealId}`, {
+      const response = await fetchAccountApi(`/api/deals/${dealId}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
