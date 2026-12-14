@@ -1,11 +1,12 @@
 "use client";
 
+import { fetchAccountApi } from "@/lib/account-api";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 
-export function LoginForm({ initialSignup, initialMessage }: { initialSignup: boolean; initialMessage: string }) {
+export function LoginForm({ initialSignup, initialMessage, nextPath }: { initialSignup: boolean; initialMessage: string; nextPath?: string }) {
   const router = useRouter();
   const signup = initialSignup;
   const [message, setMessage] = useState(initialMessage);
@@ -34,7 +35,7 @@ export function LoginForm({ initialSignup, initialMessage }: { initialSignup: bo
       }
       const session = result.data.session;
       if (!session) {
-        setMessage("Не удалось получить сессию. Войдите ещё раз.");
+        setMessage("Не удалось получить сессию. Войдите еще раз.");
         return;
       }
       const profileResponse = await fetch("/api/auth/profile", {
@@ -43,10 +44,24 @@ export function LoginForm({ initialSignup, initialMessage }: { initialSignup: bo
       });
       const profile = await profileResponse.json();
       if (!profileResponse.ok || (profile.role !== "tenant" && profile.role !== "landlord")) {
-        setMessage(profile.error ?? "Для аккаунта ещё не назначена роль участника сделки.");
+        setMessage(profile.error ?? "Для аккаунта еще не назначена роль участника сделки.");
         return;
       }
-      router.replace(`/chat?state=success&role=${profile.role}&account=1`);
+      let destination = `/chat?state=success&role=${profile.role}&account=1`;
+      const dealsResponse = await fetchAccountApi("/api/deals", {
+        headers: { Authorization: `Bearer ${session.access_token}` },
+        cache: "no-store",
+      });
+      if (dealsResponse.ok) {
+        const { deals = [] } = await dealsResponse.json();
+        const hasConnectedDeal = deals.some((deal: { tenant_id?: string | null; service_status?: string }) =>
+          Boolean(deal.tenant_id) && (deal.service_status === "invited" || deal.service_status === "connected"),
+        );
+        if (hasConnectedDeal) destination = `/deal?state=success&role=${profile.role}&account=1&mode=database`;
+      }
+      const safeNextPath = nextPath?.startsWith("/") && !nextPath.startsWith("//") ? nextPath : null;
+      const nextRole = safeNextPath ? new URL(safeNextPath, window.location.origin).searchParams.get("role") : null;
+      router.replace(safeNextPath && (!nextRole || nextRole === profile.role) ? safeNextPath : destination);
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Проверьте настройки подключения к сервису.");

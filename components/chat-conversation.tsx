@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchAccountApi } from "@/lib/account-api";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChatActions } from "@/components/chat-actions";
@@ -21,8 +22,8 @@ type ServiceDeal = {
 
 /**
  * Переписка. Новые сообщения монтируются по очереди, чтобы область прокрутки
- * не резервировала место под ещё не появившиеся сообщения. `instant` показывает
- * всё сразу при возврате с экрана подключения.
+ * не резервировала место под еще не появившиеся сообщения. `instant` показывает
+ * все сразу при возврате с экрана подключения.
  */
 export function ChatConversation({ instant, role, accountMode = false }: { instant: boolean; role: ChatRole; accountMode?: boolean }) {
   const router = useRouter();
@@ -57,7 +58,7 @@ export function ChatConversation({ instant, role, accountMode = false }: { insta
         const supabase = getSupabaseBrowserClient();
         const { data: { session } } = await supabase.auth.getSession();
         if (!session) return;
-        const response = await fetch("/api/deals", {
+        const response = await fetchAccountApi("/api/deals", {
           headers: { Authorization: `Bearer ${session.access_token}` },
           cache: "no-store",
         });
@@ -67,14 +68,30 @@ export function ChatConversation({ instant, role, accountMode = false }: { insta
           .filter((deal) => deal.tenant_id && (deal.service_status === "invited" || deal.service_status === "connected"))
           .sort((left, right) => (right.created_at ?? "").localeCompare(left.created_at ?? ""));
         const selected = candidates.find((deal) => deal.service_status === "invited") ?? candidates[0];
-        if (active && selected) setServiceDeal(selected);
+        if (active) {
+          setServiceDeal((current) => current?.id === selected?.id && current?.service_status === selected?.service_status
+            ? current
+            : selected ?? null);
+          if (selected?.service_status === "invited") setInvitationDeclined(false);
+        }
       } catch {
         // The regular demo conversation remains available if service data is offline.
       }
     }
 
     void loadServiceDeal();
-    return () => { active = false; };
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === "visible") void loadServiceDeal();
+    }, 2500);
+    const refresh = () => { void loadServiceDeal(); };
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+    };
   }, [accountMode, role]);
 
   async function respondToInvitation(action: "accept" | "decline") {
@@ -88,7 +105,7 @@ export function ChatConversation({ instant, role, accountMode = false }: { insta
         router.replace("/auth");
         return;
       }
-      const response = await fetch(`/api/deals/${serviceDeal.id}/invitation`, {
+      const response = await fetchAccountApi(`/api/deals/${serviceDeal.id}/invitation`, {
         method: "POST",
         headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
         body: JSON.stringify({ action }),
@@ -138,7 +155,15 @@ export function ChatConversation({ instant, role, accountMode = false }: { insta
 
         {showBot && (
           <div className={`flex flex-col gap-4 ${instant ? "" : "animate-rise"}`}>
-            <BotMessage apartment={serviceDeal?.apartment} animate={false} role={role} variant={getBotVariant(role, serviceDeal, invitationDeclined)} />
+            <BotMessage
+              apartment={serviceDeal?.apartment}
+              animate={false}
+              role={role}
+              variant={role === "landlord" && serviceDeal?.service_status === "invited" ? "default" : getBotVariant(role, serviceDeal, invitationDeclined)}
+            />
+            {role === "landlord" && serviceDeal?.service_status === "invited" && (
+              <BotMessage animate={!instant} apartment={serviceDeal.apartment} role={role} variant="invitation" />
+            )}
             {role === "tenant" && !serviceDeal && !invitationDeclined && (
               <div className="px-gutter">
                 <ChatActions accountMode={accountMode} role={role} />
@@ -146,10 +171,10 @@ export function ChatConversation({ instant, role, accountMode = false }: { insta
             )}
             {role === "landlord" && serviceDeal?.service_status === "invited" && (
               <div className="flex flex-col gap-1 px-gutter">
-                <button className="min-h-13 rounded-button bg-primary px-6 py-4 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed disabled:opacity-60" disabled={decisionBusy} onClick={() => void respondToInvitation("accept")} type="button">
+                <button className="min-h-13 rounded-button bg-primary px-6 py-4 text-button font-normal text-on-primary transition-colors hover:bg-primary-pressed disabled:opacity-60" disabled={decisionBusy} onClick={() => void respondToInvitation("accept")} type="button">
                   {decisionBusy ? "Обрабатываем…" : "Принять приглашение"}
                 </button>
-                <button className="min-h-13 rounded-button bg-secondary-action px-6 py-3 text-button font-medium text-brand transition-colors hover:bg-secondary-action-pressed disabled:opacity-60" disabled={decisionBusy} onClick={() => void respondToInvitation("decline")} type="button">
+                <button className="min-h-13 rounded-button bg-secondary-action px-6 py-3 text-button font-normal text-brand transition-colors hover:bg-secondary-action-pressed disabled:opacity-60" disabled={decisionBusy} onClick={() => void respondToInvitation("decline")} type="button">
                   Отказаться
                 </button>
                 {decisionError && <p aria-live="assertive" className="text-caption text-danger">{decisionError}</p>}
@@ -227,15 +252,15 @@ type BotVariant = ReturnType<typeof getBotVariant>;
 function BotMessage({ apartment, animate, role, variant }: { apartment?: string; animate: boolean; role: ChatRole; variant: BotVariant }) {
   const botCopy = {
     default: role === "landlord"
-      ? { title: "Объявление опубликовано", lead: "Пока сервис «Авито Контекст» не подключён. Когда арендатор отправит приглашение, оно появится здесь." }
+      ? { title: "Объявление опубликовано", lead: "Пока сервис «Авито Контекст» не подключен. Когда арендатор отправит приглашение, оно появится здесь." }
       : { title: "Вы договорились об аренде!", lead: "У данного объекта статус «Квартира проверена». Это значит, что квартира соответствует действительности и вам доступно подключение сервиса «Авито Контекст»." },
     invitation: { title: "Вас пригласили в «Авито Контекст»", lead: `Анна Смирнова отправила приглашение для квартиры «${apartment ?? "Однокомнатная квартира"}». Примите сопровождение, чтобы вместе подготовить договор и пройти этапы сделки.` },
-    sent: { title: "Приглашение отправлено", lead: "Ждём, когда Игорь Петров примет приглашение в «Авито Контекст». После подтверждения можно будет подготовить договор." },
-    declined: { title: "Приглашение отклонено", lead: "Объявление остаётся доступным без сервиса «Авито Контекст»." },
+    sent: { title: "Приглашение отправлено", lead: "Ждем, когда Игорь Петров примет приглашение в «Авито Контекст». После подтверждения можно будет подготовить договор." },
+    declined: { title: "Приглашение отклонено", lead: "Объявление остается доступным без сервиса «Авито Контекст»." },
   }[variant === "connected" ? "default" : variant];
   const connectedCopy = role === "landlord"
-    ? { title: "Вы приняли приглашение!", lead: "Сервис подключён к объявлению. Теперь можно подготовить договор и пройти этапы сделки вместе." }
-    : { title: "Игорь принял приглашение!", lead: "Сервис подключён к квартире. Теперь можно подготовить договор и пройти этапы сделки вместе." };
+    ? { title: "Вы приняли приглашение!", lead: "Сервис подключен к объявлению. Теперь можно подготовить договор и пройти этапы сделки вместе." }
+    : { title: "Игорь принял приглашение!", lead: "Сервис подключен к квартире. Теперь можно подготовить договор и пройти этапы сделки вместе." };
   const copy = variant === "connected" ? connectedCopy : botCopy;
 
   return (
@@ -250,7 +275,7 @@ function BotMessage({ apartment, animate, role, variant }: { apartment?: string;
 
       <div className="min-w-0 max-w-[274px] flex-1 rounded-card bg-accent-green-subtle p-5 @md:max-w-[760px] @md:p-6">
         <p className="text-caption text-accent-green">Авито Бот</p>
-        <h2 className="mt-1 text-heading-small font-medium">{copy.title}</h2>
+        <h2 className="mt-1 text-heading-small font-medium">{variant === "invitation" ? <>Вас пригласили<br />в «Авито Контекст»</> : copy.title}</h2>
 
         <div className="mt-1 text-body leading-5 text-ink">
           <p>{copy.lead}</p>

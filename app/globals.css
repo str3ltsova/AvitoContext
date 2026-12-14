@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "ABC RUS Schengen A Cyrillic Trial";
+  src: url("/fonts/ABCSchengenACyrillicTrial-Regular.otf") format("opentype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ABC RUS Schengen A Cyrillic Trial Book";
+  src: url("/fonts/ABCSchengenACyrillicTrial-Book.otf") format("opentype");
+  font-style: normal;
+  font-weight: 450;
+  font-display: swap;
+}
+
 @theme {
   /* Цвета: коллекция «AvitoContext / semantic» из UI-кита. */
   --color-brand: #335de9;
@@ -7,8 +23,8 @@
   --color-primary: #141414;
   --color-primary-pressed: #525252;
   --color-on-primary: #f2f1f0;
-  --color-secondary: #646d75;
-  --color-text-support: #64717d;
+  --color-secondary: #9299a2;
+  --color-text-support: #9299a2;
   --color-secondary-action: #e7efff;
   --color-secondary-action-pressed: #b7cbfd;
   --color-surface: #f2f1f0;
@@ -70,6 +86,12 @@
   --text-body--line-height: 1rem;
   --text-button: 0.875rem;
   --text-button--line-height: 1.25rem;
+  /* UI-kit: button-primary-l — 16/16. */
+  --text-button-primary: 1rem;
+  --text-button-primary--line-height: 1rem;
+  /* UI-kit: caption-legal — 12/14. */
+  --text-caption-legal: 0.75rem;
+  --text-caption-legal--line-height: 0.875rem;
   --text-heading-small: 1rem;
   --text-heading-small--line-height: 1.5rem;
   --text-title: 1rem;
@@ -89,6 +111,139 @@
   --animate-fade: fade 0.3s ease-out both;
 }
 
+@keyframes screen-enter-forward {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes screen-enter-back {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes screen-leave-forward {
+  to { opacity: 0; }
+}
+
+@keyframes screen-leave-back {
+  to { opacity: 0; }
+}
+
+.screen-enter-forward { animation: screen-enter-forward 180ms ease-out both; }
+.screen-enter-back { animation: screen-enter-back 180ms ease-out both; }
+.screen-leave-forward { animation: screen-leave-forward 150ms ease-in both; }
+.screen-leave-back { animation: screen-leave-back 150ms ease-in both; }
+
+@keyframes success-mark-pop {
+  from { opacity: 0; transform: scale(0.65); }
+  72% { opacity: 1; transform: scale(1.12); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes success-check-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes success-confetti {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.15) rotate(-18deg); }
+  35% { opacity: 1; transform: translate(-50%, -50%) scale(1.05) rotate(8deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.18) rotate(18deg); }
+}
+
+.signature-success-mark {
+  position: relative;
+  animation: success-mark-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.signature-success-check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: success-check-draw 360ms ease-out 160ms both;
+}
+
+.signature-success-mark::before,
+.signature-success-mark::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 5px;
+  border-radius: 2px;
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  animation: success-confetti 680ms ease-out 100ms both;
+}
+
+.signature-success-mark::before {
+  background: #39b86a;
+  box-shadow: -23px -8px #39b86a, 19px -16px #39b86a, 24px 5px #39b86a, -20px 16px #39b86a;
+}
+
+.signature-success-mark::after {
+  width: 4px;
+  height: 4px;
+  background: #5b8def;
+  box-shadow: -15px -20px #5b8def, 13px -22px #f4b740, 21px 17px #f4b740, -18px 7px #5b8def;
+  animation-delay: 150ms;
+}
+
+button:not(:disabled),
+a[href][class*="rounded-"]:not([aria-disabled="true"]),
+[role="button"] {
+  transform-origin: center;
+  transition: scale 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button:not(:disabled):hover,
+a[href][class*="rounded-"]:not([aria-disabled="true"]):hover,
+[role="button"]:hover {
+  scale: 0.95;
+}
+
+button:not(:disabled):active,
+a[href][class*="rounded-"]:not([aria-disabled="true"]):active,
+[role="button"]:active {
+  scale: 0.95;
+  transition-duration: 180ms;
+}
+
+button.payment-method-option:not(:disabled):hover,
+button.payment-method-option:not(:disabled):active {
+  scale: 1;
+}
+
+.payment-method-dot {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.payment-method-option[aria-pressed="true"] .payment-method-dot {
+  opacity: 1;
+}
+
+.payment-price-leader {
+  height: 2px;
+  background-image: radial-gradient(circle, #9299a2 1px, transparent 1px);
+  background-position: left center;
+  background-repeat: repeat-x;
+  background-size: 6px 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-enter-forward,
+  .screen-enter-back,
+  .screen-leave-forward,
+  .screen-leave-back { animation: none; }
+
+  button:not(:disabled),
+  a[href][class*="rounded-"]:not([aria-disabled="true"]),
+  [role="button"] {
+    scale: 1 !important;
+    transition: none !important;
+  }
+}
+
 @utility deal-skeleton {
   background: linear-gradient(110deg, var(--color-disabled-bg) 35%, color-mix(in srgb, var(--color-disabled-bg) 50%, var(--color-line)) 50%, var(--color-disabled-bg) 65%);
   background-size: 250% 100%;
@@ -101,6 +256,16 @@
 @keyframes deal-skeleton-shimmer {
   from { background-position: 105% 0; }
   to { background-position: -5% 0; }
+}
+
+@keyframes handover-photo-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes handover-photo-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes rise {
@@ -147,6 +312,22 @@
   .animate-fade {
     animation: none;
   }
+
+  .signature-success-mark,
+  .signature-success-mark::before,
+  .signature-success-mark::after {
+    animation: none;
+  }
+
+  .signature-success-mark::before,
+  .signature-success-mark::after {
+    display: none;
+  }
+
+  .signature-success-check-path {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
 }
 
 body {
@@ -167,6 +348,139 @@ h3 {
 .text-button,
 .text-button-small {
   font-family: var(--font-button);
+}
+
+.connect-feature-title {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.connect-benefit-card {
+  padding: 20px;
+}
+
+.connect-service-button {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+.deal-home-open-action {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: -0.16px;
+}
+
+.deal-home-profile-name {
+  color: #fff;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 24px;
+  letter-spacing: -0.16px;
+}
+
+.deal-home-profile-trigger {
+  transform-origin: center;
+  scale: 1;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+button.deal-home-profile-trigger:hover {
+  scale: 1;
+}
+
+button.deal-home-profile-trigger:active {
+  scale: 1;
+  transform: scale(0.97);
+  transition-duration: 220ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.deal-home-profile-trigger {
+    transform: none !important;
+  }
+}
+
+.deal-home-next-card {
+  box-shadow: 0 0 22px 0 rgb(0 0 0 / 8%);
+}
+
+.deal-home-next-description,
+.deal-home-apartment-status,
+.deal-home-feature-subtitle {
+  color: #9299A2;
+}
+
+.deal-home-status {
+  border-color: rgb(255 255 255 / 38%);
+  background-color: rgb(255 255 255 / 13%);
+}
+
+
+.deal-home-address,
+.deal-home-status-title,
+.deal-home-card-title {
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 24px;
+  letter-spacing: -0.16px;
+}
+
+.deal-home-address,
+.deal-home-status-title {
+  color: #fff;
+}
+
+.deal-home-address {
+  font-size: 20px;
+  line-height: 24px;
+  letter-spacing: -0.2px;
+}
+
+.deal-home-card-title {
+  margin: 0;
+}
+
+.deal-home-section-title {
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 24px;
+  letter-spacing: -0.16px;
+}
+
+.deal-home-feature-title {
+  color: var(--color-ink);
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 24px;
+  letter-spacing: -0.16px;
+}
+
+.deal-home-feature-subtitle {
+  color: #9299A2;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: -0.12px;
+}
+
+.deal-home-add-link {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 16px;
 }
 
 * {
@@ -197,10 +511,6 @@ button {
 
 button:not(:disabled) {
   transition: transform 120ms ease, background-color 120ms ease, color 120ms ease;
-}
-
-button:not(:disabled):active {
-  transform: scale(0.98);
 }
 
 button:focus-visible,
@@ -243,4 +553,24 @@ label {
   mask-position: center;
   mask-repeat: no-repeat;
   mask-size: 100% 100%;
+}
+
+@keyframes contract-document-highlight {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.contract-document-highlight {
+  position: absolute;
+  left: 3%;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 94%;
+  border: 2px solid #335de9;
+  border-radius: 6px;
+  background: rgb(117 163 255 / 22%);
+  pointer-events: none;
+  animation: contract-document-highlight 1.8s ease-out forwards;
 }

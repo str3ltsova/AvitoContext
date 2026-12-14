@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChatConversation } from "@/components/chat-conversation";
 import { ProfileAvatar } from "@/components/profile-avatar";
 import { MessageComposer } from "@/components/message-composer";
+import { ChatBackLink } from "@/components/chat-back-link";
 import { PhoneFrame } from "@/components/phone-frame";
 import { ScreenPreview } from "@/components/screen-preview";
 import { counterparts, getChatRole, type ChatRole, type Counterpart } from "@/lib/chat";
@@ -12,19 +13,20 @@ type ChatPageProps = {
     state?: string | string[];
     role?: string | string[];
     seen?: string | string[];
+    motion?: string | string[];
     layout?: string | string[];
     account?: string | string[];
   }>;
 };
 
 export default async function ChatPage({ searchParams }: ChatPageProps) {
-  const { state: queryState, role: queryRole, seen, layout, account } = await searchParams;
+  const { state: queryState, role: queryRole, seen, layout, account, motion } = await searchParams;
   const state = getScreenState(queryState);
   const role = getChatRole(queryRole);
 
   return (
     <ScreenPreview responsive={layout === "responsive"}>
-      <PhoneFrame>
+      <PhoneFrame motion={motion === "forward" ? "forward" : motion === "back" ? "back" : undefined}>
           <ConversationHeader counterpart={counterparts[role]} role={role} accountMode={account === "1"} />
 
           {state === "success" ? (
@@ -57,13 +59,7 @@ function ConversationHeader({ counterpart, role, accountMode }: { counterpart: C
       </div>
 
       <div className="flex h-11 items-center justify-between gap-2 px-gutter mb-1 @md:px-8">
-        <Link
-          aria-label="Назад к списку чатов"
-          className="flex size-6 cursor-pointer items-center justify-center rounded-control transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          href={`/chats?role=${role}${accountMode ? "&account=1" : ""}`}
-        >
-          <img alt="" className="size-6" height={24} src="/assets/icon-back.svg" width={24} />
-        </Link>
+        <ChatBackLink accountMode={accountMode} role={role} />
 
         <div className="flex min-w-0 flex-1 flex-col items-center">
           <h1 className="truncate text-heading-small font-medium">{counterpart.name}</h1>
@@ -138,8 +134,8 @@ function StateMessage({ role, state }: { role: ChatRole; state: Exclude<ScreenSt
       </h2>
       <p className="mt-2 max-w-xs text-body text-secondary">
         {empty
-          ? "Сообщение с приглашением появится здесь после договорённости об аренде."
-          : "Проверьте соединение и попробуйте ещё раз — переписка сохранится."}
+          ? "Сообщение с приглашением появится здесь после договоренности об аренде."
+          : "Проверьте соединение и попробуйте еще раз — переписка сохранится."}
       </p>
       <Link
         className="mt-6 inline-flex min-h-13 w-full max-w-xs items-center justify-center rounded-sheet bg-primary px-6 text-button font-medium text-on-primary transition-colors hover:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"

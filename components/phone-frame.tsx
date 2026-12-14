@@ -1,7 +1,13 @@
 /** Контент занимает ширину и высоту приложения; на широких экранах это уже не рамка смартфона. */
-export function PhoneFrame({ children }: { children: React.ReactNode }) {
+export function PhoneFrame({ children, motion }: { children: React.ReactNode; motion?: "forward" | "back" }) {
+  const enterClass = motion === "forward"
+    ? "screen-enter-forward"
+    : motion === "back"
+      ? "screen-enter-back"
+      : "";
+
   return (
-    <div className="relative flex h-full w-full min-w-0 flex-col overflow-hidden bg-canvas">
+    <div className={`relative flex h-full w-full min-w-0 flex-col overflow-hidden bg-canvas ${enterClass}`} data-screen-transition>
       {children}
     </div>
   );

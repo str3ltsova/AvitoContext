@@ -55,7 +55,7 @@ export const chatGroups: ChatGroup[] = [
       {
         id: "m3",
         from: "landlord",
-        text: ["Супер! Может остались ещё вопросы по квартире?"],
+        text: ["Супер! Может остались еще вопросы по квартире?"],
         time: "18:56",
       },
       {
@@ -94,7 +94,7 @@ export type Counterpart = {
   avatar: string | null;
 };
 
-/** С кем ведёт переписку тот, кто сейчас смотрит на экран. */
+/** С кем ведет переписку тот, кто сейчас смотрит на экран. */
 export const counterparts: Record<ChatRole, Counterpart> = {
   // Арендатор переписывается с собственником.
   tenant: { name: "Игорь Петров", initials: "ИП", avatar: "/assets/avatar-tenant.png" },

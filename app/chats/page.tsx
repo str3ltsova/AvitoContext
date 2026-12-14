@@ -20,7 +20,7 @@ export default async function ChatsPage({ searchParams }: ChatsPageProps) {
   const counterpart = counterparts[role];
   const accountMode = account === "1";
   const demoChats = role === "landlord" ? [
-    { name: "Елена Кузнецова", initials: "ЕК", preview: "Здравствуйте! Квартира ещё свободна?", time: "13:48" },
+    { name: "Елена Кузнецова", initials: "ЕК", preview: "Здравствуйте! Квартира еще свободна?", time: "13:48" },
     { name: "Алексей Волков", initials: "АВ", preview: "Спасибо, я уточню дату переезда", time: "Вчера" },
   ] : [];
 
@@ -30,7 +30,7 @@ export default async function ChatsPage({ searchParams }: ChatsPageProps) {
     >
       <PhoneFrame>
         <StatusBar />
-        <header className="flex-none border-b border-line px-gutter pb-4 pt-3 @md:px-8 @md:pb-6 @md:pt-6">
+        <header className="flex-none px-gutter pb-4 pt-3 @md:px-8 @md:pb-6 @md:pt-6">
           <h1 className="text-heading-large font-medium">Все чаты</h1>
         </header>
         <main className="min-h-0 flex-1 overflow-y-auto">
@@ -38,6 +38,7 @@ export default async function ChatsPage({ searchParams }: ChatsPageProps) {
             aria-label={`Открыть чат с ${counterpart.name}`}
             className="flex items-center gap-3 border-b border-line px-gutter py-4 transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand focus-visible:outline-offset-2 @md:px-8 @md:py-5"
             href={`/chat?state=success&role=${role}${accountMode ? "&account=1" : ""}`}
+            prefetch
           >
             <ProfileAvatar initials={counterpart.initials} size={48} src={counterpart.avatar} />
             <span className="min-w-0 flex-1">
@@ -66,7 +67,7 @@ export default async function ChatsPage({ searchParams }: ChatsPageProps) {
           ))}
         </main>
         <footer className="flex-none bg-canvas">
-          <AppFooter active="chats" accountMode={accountMode} role={role} />
+          <AppFooter active="chats" accountMode={accountMode} role={role} responsive={layout === "responsive"} />
           <HomeIndicator />
         </footer>
       </PhoneFrame>

@@ -4,7 +4,7 @@ import type { ScreenState } from "@/lib/screen-state";
 const copy: Record<Exclude<ScreenState, "success">, { title: string; detail: string }> = {
   loading: {
     title: "Загружаем данные",
-    detail: "Это займёт всего пару секунд.",
+    detail: "Это займет всего пару секунд.",
   },
   empty: {
     title: "Пока здесь пусто",
@@ -12,7 +12,7 @@ const copy: Record<Exclude<ScreenState, "success">, { title: string; detail: str
   },
   error: {
     title: "Не получилось загрузить",
-    detail: "Проверьте соединение и попробуйте ещё раз.",
+    detail: "Проверьте соединение и попробуйте еще раз.",
   },
 };
 
@@ -47,7 +47,7 @@ export function ScreenStatePanel({
           className="mt-6 inline-flex min-h-13 items-center justify-center rounded-sheet bg-primary px-6 text-button font-semibold text-on-primary transition-colors hover:bg-primary-pressed"
           href={state === "empty" ? successHref : successHref}
         >
-          {state === "error" ? "Попробовать ещё раз" : successLabel}
+          {state === "error" ? "Попробовать еще раз" : successLabel}
         </Link>
       )}
     </section>

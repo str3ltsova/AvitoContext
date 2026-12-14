@@ -1,7 +1,7 @@
 type ProfileAvatarProps = {
   src: string | null;
   initials: string;
-  size: 40 | 48;
+  size: 32 | 40 | 48;
   label?: string;
 };
 
