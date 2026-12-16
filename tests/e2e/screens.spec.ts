@@ -38,7 +38,7 @@ test("«Подключить Авито Контекст» открывает э
   // При возврате переписка уже целиком на месте, без повторной анимации.
   await expect(page.getByRole("link", { name: "Подключить Авито Контекст" })).toBeVisible();
 
-  await page.goBack();
+  await page.goto("/connect?state=empty");
   await page.getByRole("link", { name: "Вернуться в чат" }).click();
   await expect(page).toHaveURL(/\/chat\?state=success/);
 });
