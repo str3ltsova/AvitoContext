@@ -118,6 +118,9 @@ E2E поднимает отдельный сервер на http://127.0.0.1:310
 - [CLAUDE.md](CLAUDE.md) — стек, команды, правила коммитов и запреты агента.
 - [DECISIONS.md](DECISIONS.md) — решения и откат.
 - [docs/specs/kt-1-deal.md](docs/specs/kt-1-deal.md) — спецификация и план первой фичи.
+- [docs/specs/kt-2-entry-flow.md](docs/specs/kt-2-entry-flow.md) — спецификация входного сценария.
+- [docs/specs/kt-3-retrospective.md](docs/specs/kt-3-retrospective.md) — ретроспективная спецификация ролей, данных и RLS; не является исходным планом до реализации.
+- [docs/specs/kt-4-retrospective.md](docs/specs/kt-4-retrospective.md) — ретроспективная спецификация сквозного сценария и помощника; не является исходным планом до реализации.
 - [docs/llm-evals.md](docs/llm-evals.md) — десять запросов к помощнику, критерии и результаты.
 - [docs/security.md](docs/security.md) — роли, RLS и проверка доступа.
 - [docs/schema.md](docs/schema.md) — структура базы данных.
