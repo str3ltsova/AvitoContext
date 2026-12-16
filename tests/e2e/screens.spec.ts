@@ -30,7 +30,7 @@ test("«Подключить Авито Контекст» открывает э
   await page.getByRole("link", { name: "Подключить Авито Контекст" }).click({ timeout: 10_000 });
   await expect(page).toHaveURL(/\/connect\?state=empty/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "Аренда недвижимости с поддержкой от Авито" }),
+    page.getByRole("heading", { level: 1, name: "Авито Контекст" }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: "Назад в чат" }).click();
@@ -133,6 +133,6 @@ test("подключение показывает итоговую карточ�
 
   await page.goto("/connect?state=error");
   await expect(
-    page.getByText("Не получилось подключить сервис. Попробуйте ещё раз."),
+    page.getByText("Не получилось подключить сервис. Попробуйте еще раз."),
   ).toBeVisible();
 });
