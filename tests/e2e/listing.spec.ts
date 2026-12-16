@@ -10,7 +10,7 @@ for (const state of ["loading", "error", "timeout"] as const) {
     if (state === "loading") {
       await expect(page.getByRole("status")).toContainText("Готовлю ответ");
     } else if (state === "error") {
-      await expect(page.getByRole("alert")).toContainText("Не удалось получить ответ");
+      await expect(page.locator('p[role="alert"]')).toContainText("Не удалось получить ответ");
     } else {
       await expect(page.getByRole("alert")).toContainText("Помощник не успел ответить");
     }
