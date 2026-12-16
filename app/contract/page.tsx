@@ -1,3 +1,4 @@
+import { AssistantNavigation } from "@/components/rental-assistant";
 import { ContractFlow } from "@/components/contract-flow";
 import type { ContractView } from "@/components/contract-flow";
 import { HomeIndicator, PhoneFrame, StatusBar } from "@/components/phone-frame";
@@ -31,11 +32,13 @@ export default async function ContractPage({ searchParams }: ContractPageProps) 
 
   return (
     <ScreenPreview responsive={layout === "responsive"}>
-      <PhoneFrame>
-        <StatusBar />
-        <ContractFlow accountMode={account === "1"} backHref={readOnly ? `/documents?role=${roleValue}${account === "1" ? "&account=1" : ""}${mode === "database" ? "&mode=database" : ""}${layout === "responsive" ? "&layout=responsive" : ""}` : `/deal?state=success&${params.toString()}`} initialDocumentTitle={initialDocumentTitle} initialPage={initialPage} initialView={initialView} readOnly={readOnly} responsive={layout === "responsive"} role={roleValue} />
-        <HomeIndicator />
-      </PhoneFrame>
+      <AssistantNavigation>
+        <PhoneFrame>
+          <StatusBar />
+          <ContractFlow accountMode={account === "1"} backHref={readOnly ? `/documents?role=${roleValue}${account === "1" ? "&account=1" : ""}${mode === "database" ? "&mode=database" : ""}${layout === "responsive" ? "&layout=responsive" : ""}` : `/deal?state=success&${params.toString()}`} initialDocumentTitle={initialDocumentTitle} initialPage={initialPage} initialView={initialView} readOnly={readOnly} responsive={layout === "responsive"} role={roleValue} />
+          <HomeIndicator />
+        </PhoneFrame>
+      </AssistantNavigation>
     </ScreenPreview>
   );
 }

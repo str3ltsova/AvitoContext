@@ -1,5 +1,7 @@
 "use client";
 
+import { RentalAssistant } from "@/components/rental-assistant";
+
 import { fetchAccountApi } from "@/lib/account-api";
 import { normalizeRussianUiText } from "@/lib/ui-text";
 import Link from "next/link";
@@ -965,9 +967,12 @@ function RentalTerms({ selected, corrected, onShowFull, onShowSummary, onOpen }:
     <section aria-labelledby="rental-terms-title" className="pb-4">
       <header>
         <h1 className="text-heading-large font-medium" id="rental-terms-title">Проверьте условия</h1>
-        <p className="mt-1 text-caption text-secondary">Версия {corrected ? "2" : "1"} от 16 ноября 2026</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-2">
+          <p className="text-caption text-secondary">Версия {corrected ? "2" : "1"} от 16 ноября 2026</p>
+          <RentalAssistant />
+        </div>
       </header>
-      <TermsToggle className="mt-6" selected={selected === "terms" ? "summary" : "full"} onShowFull={onShowFull} onShowSummary={onShowSummary} />
+      <TermsToggle className="mt-1" selected={selected === "terms" ? "summary" : "full"} onShowFull={onShowFull} onShowSummary={onShowSummary} />
       {selected === "terms" ? <div className="mt-4 grid gap-4">
         {corrected ? <article className="rounded-[20px] border border-[#F2F1F0] bg-canvas p-4 shadow-card">
           <span className="inline-flex min-h-6 items-center rounded-pill bg-[#F2FFF6] px-3 py-1 text-[12px] font-medium leading-4 text-[#166536]">Все в порядке, можно подписывать</span>

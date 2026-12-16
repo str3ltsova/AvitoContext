@@ -1,5 +1,7 @@
 "use client";
 
+import { openAssistant } from "@/components/rental-assistant";
+
 import { clearInspectionDrafts } from "@/lib/inspection-draft";
 import { fetchAccountApi } from "@/lib/account-api";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -123,7 +125,7 @@ export function DealProfileMenu({ name, initials, accountMode, role, avatarSrc, 
       {open && typeof document !== "undefined" && createPortal(
         <div className="fixed z-[100] w-[220px] min-w-0 rounded-card border border-line bg-canvas p-1 shadow-card" ref={menuRef} role="menu" style={menuPosition}>
           <button className={`${menuItemClass} text-ink`} onClick={stayOnScreen} role="menuitem" type="button">Настройки</button>
-          <button className={`${menuItemClass} text-ink`} onClick={stayOnScreen} role="menuitem" type="button">Поддержка</button>
+          <button className={`${menuItemClass} text-ink`} onClick={() => { setOpen(false); openAssistant(); }} role="menuitem" type="button">Поддержка</button>
           {accountMode && <button className={`${menuItemClass} text-ink`} disabled={resetBusy} onClick={() => void resetScenario()} role="menuitem" type="button">{resetBusy ? "Перезапускаем…" : "Перезапустить сценарий"}</button>}
           {resetError && <p aria-live="assertive" className="px-3 py-2 text-caption text-danger">{resetError}</p>}
           <div aria-hidden="true" className="my-1 border-t border-line" />
