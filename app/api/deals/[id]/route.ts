@@ -19,7 +19,11 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   const { id } = await params;
   let input: Record<string, unknown>;
   try {
-    input = await request.json();
+    const body: unknown = await request.json();
+    if (body === null || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json({ error: "Проверьте формат отправленных данных." }, { status: 400 });
+    }
+    input = body as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "Проверьте формат отправленных данных." }, { status: 400 });
   }
