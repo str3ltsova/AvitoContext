@@ -760,7 +760,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
             </div> : view === "goskey" ? <div className="grid gap-2">
               {govKeyError && <p className="text-caption text-danger" role="alert">{govKeyError}</p>}
               {(() => { const ownSigned = role === "tenant" ? govKeyStatus === "tenant_signed" || govKeyStatus === "signed" : govKeyStatus === "landlord_signed" || govKeyStatus === "signed"; return <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-medium text-on-primary disabled:cursor-not-allowed disabled:opacity-50" disabled={govKeyBusy || ownSigned} onClick={() => void completeGovKeySigning()} type="button">{govKeyBusy ? "Подписываем…" : govKeyStatus === "signed" ? "Договор подписан" : ownSigned ? "Ожидаем вторую подпись" : "Подписать через Госключ"}</button>; })()}
-              <button aria-disabled="true" className="flex h-11 w-full cursor-default items-center justify-center rounded-button px-6 text-[14px] text-secondary" disabled type="button">Как подписать через Госключ</button>
+              <button aria-disabled="true" className="flex h-[52px] w-full cursor-default items-center justify-center bg-transparent px-6 text-[14px] text-black" disabled type="button">Как подписать через Госключ</button>
             </div> : waitingForCurrentTerms ? <div aria-hidden="true" className="grid gap-2"><div className="h-[52px] rounded-button deal-skeleton" /><div className="h-11 rounded-button deal-skeleton" /></div> : view === "suggest-changes" ? (
               <div className="grid gap-1">
                 <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-text" disabled={!selectedClause || !proposalComment.trim() || proposalBusy || (accountMode && !dealResolved)} onClick={submitProposal} type="button">{proposalBusy ? "Отправляем…" : accountMode && !dealResolved ? "Проверяем сделку…" : "Предложить"}</button>
@@ -831,7 +831,7 @@ function GovKeySigning({ error, role, status, onRetry, onLogin, onOpenDocument }
       {documents.map((document) => <DocumentRow key={document} title={document} compact titleClassName="text-[16px] font-medium leading-5 text-ink" onClick={() => onOpenDocument(document)} />)}
     </div>
     <div className="my-3 min-h-8 flex-1" aria-hidden="true" />
-    <p className="text-[10px] leading-[14px] text-secondary">Нажимая «Подписать через Госключ», вы соглашаетесь с условиями обработки персональных данных.</p>
+    <p className="text-caption leading-4 text-secondary">Нажимая «Подписать через Госключ», вы соглашаетесь с&nbsp;условиями <span className="underline underline-offset-2">обработки персональных данных</span>.</p>
     {error && <div className="mt-3 rounded-control bg-[#FFF6F6] p-3 text-left text-caption text-danger" role="alert">{error}<button className="mt-2 block font-medium text-brand" onClick={error.includes("Войдите в аккаунт") ? onLogin : onRetry} type="button">{error.includes("Войдите в аккаунт") ? "Войти в аккаунт" : "Повторить"}</button></div>}
   </section>;
 }
@@ -1080,7 +1080,7 @@ function TermCard({ icon, title, description, highlighted = false }: { icon: "al
 function DocumentRow({ title, onClick, titleClassName = "text-heading-small font-medium text-ink", compact = false }: { title: string; onClick: () => void; titleClassName?: string; compact?: boolean }) {
   return (
     <button className={`flex w-full items-center gap-4 border-b border-[#ECECEC] text-left last:border-b-0 ${compact ? "mb-3 min-h-[60px] pb-3 last:mb-0 last:min-h-12 last:border-b-0 last:pb-0" : "min-h-[72px] py-3"}`} onClick={onClick} type="button">
-      <span className="flex size-12 flex-none items-center justify-center rounded-[16px] bg-surface text-ink"><DocumentIcon /></span>
+      <span className="flex size-12 flex-none items-center justify-center rounded-[16px] bg-[#F7F7F8] text-ink"><DocumentIcon /></span>
       <span className={`min-w-0 flex-1 ${titleClassName}`}>{title}</span>
       <ChevronIcon />
     </button>
