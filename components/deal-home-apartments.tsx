@@ -58,7 +58,7 @@ export function DealHomeApartments({ accountMode, editHref }: { accountMode: boo
 
 function ApartmentRow({ href, name, status }: { href?: string; name: string; status: string }) {
   const content = <>
-      <span className="flex size-10 flex-none items-center justify-center rounded-control bg-surface text-ink">
+      <span className="flex size-10 flex-none items-center justify-center rounded-control bg-[#F7F7F8] text-ink">
         <svg aria-hidden="true" className="size-6" fill="none" viewBox="0 0 24 24"><path d="M14 9C14 11.7614 11.7614 14 9 14C6.23858 14 4 11.7614 4 9C4 6.23858 6.23858 4 9 4C11.7614 4 14 6.23858 14 9Z" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /><path d="M13 13L19 19L22 15.9999M16.5 15.5L19.5 12.5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /></svg>
       </span>
       <div className="min-w-0 flex-1">

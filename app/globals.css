@@ -370,7 +370,7 @@ h3 {
 
 .deal-home-open-action {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 400;
   line-height: 16px;
   letter-spacing: -0.16px;
@@ -447,6 +447,8 @@ button.deal-home-profile-trigger:active {
 
 .deal-home-card-title {
   margin: 0;
+  font-size: 16px;
+  line-height: 20px;
 }
 
 .deal-home-section-title {
@@ -573,4 +575,11 @@ label {
   background: rgb(117 163 255 / 22%);
   pointer-events: none;
   animation: contract-document-highlight 1.8s ease-out forwards;
+}
+
+:is(button, a, [role="button"]):is(.rounded-button, .rounded-control, .connect-service-button):is(:disabled, [aria-disabled="true"]) {
+  background: var(--color-disabled-bg);
+  color: var(--color-disabled-text);
+  font-size: var(--text-button);
+  opacity: 1;
 }

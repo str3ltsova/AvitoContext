@@ -71,7 +71,9 @@ export function DealHomeScreen({ role, accountMode }: { role: ChatRole; accountM
 function FeatureLink({ href, icon, title, subtitle }: { href: string; icon: "document" | "calendar"; title: string; subtitle: string }) {
   return (
     <Link className="flex min-h-[120px] flex-col rounded-sheet border border-line p-4 transition-colors hover:bg-surface" href={href} prefetch>
-      <span aria-hidden="true" className="size-6 bg-ink mask-contain mask-center mask-no-repeat" style={{ maskImage: `url(/assets/footer-${icon === "document" ? "documents" : "plan"}.svg)` }} />
+      <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center rounded-control bg-[#F7F7F8]">
+        <span className="size-6 bg-ink mask-contain mask-center mask-no-repeat" style={{ maskImage: `url(/assets/footer-${icon === "document" ? "documents" : "plan"}.svg)` }} />
+      </span>
       <span className="deal-home-feature-title mt-2">{title}</span>
       <span className="deal-home-feature-subtitle">{subtitle}</span>
     </Link>

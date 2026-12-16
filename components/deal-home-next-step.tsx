@@ -228,8 +228,8 @@ export function DealHomeNextStep({ accountMode, role }: { accountMode: boolean; 
         : "Когда арендодатель загрузит договор, мы сообщим вам. Затем откройте сделку и подпишите документ.";
 
   return (
-    <section aria-label="Следующий шаг" className="deal-home-next-card flex min-h-[92px] items-center gap-3 rounded-sheet bg-canvas p-4">
-      <span className="flex size-10 flex-none items-center justify-center rounded-control bg-surface text-ink"><BellIcon /></span>
+    <section aria-label="Следующий шаг" className="deal-home-next-card flex min-h-[92px] items-start gap-3 rounded-sheet bg-canvas p-4">
+      <span className="flex size-10 flex-none items-center justify-center rounded-control bg-[#F7F7F8] text-ink"><BellIcon /></span>
       <div className="min-w-0">
         <h2 className="deal-home-card-title">{title}</h2>
         <p className="deal-home-next-description mt-1 text-caption">{description}</p>
