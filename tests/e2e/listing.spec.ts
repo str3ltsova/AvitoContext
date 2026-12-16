@@ -12,7 +12,7 @@ for (const state of ["loading", "error", "timeout"] as const) {
     } else if (state === "error") {
       await expect(page.locator('p[role="alert"]')).toContainText("Не удалось получить ответ");
     } else {
-      await expect(page.getByRole("alert")).toContainText("Помощник не успел ответить");
+      await expect(page.locator('p[role="alert"]')).toContainText("Помощник не успел ответить");
     }
 
     await page.getByRole("button", { name: "Назад" }).click();
