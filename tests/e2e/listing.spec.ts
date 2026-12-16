@@ -17,6 +17,6 @@ for (const state of ["loading", "error", "timeout"] as const) {
 
     await page.getByRole("button", { name: "Назад" }).click();
     await expect(page).toHaveURL(/\/contract\?role=tenant&step=terms$/);
-    await expect(page.getByRole("heading", { name: "Договор найма жилого помещения" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Проверьте условия" })).toBeVisible();
   });
 }
