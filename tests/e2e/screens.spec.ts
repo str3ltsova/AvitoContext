@@ -39,7 +39,7 @@ test("«Подключить Авито Контекст» открывает э
   await expect(page.getByRole("link", { name: "Подключить Авито Контекст" })).toBeVisible();
 
   await page.goto("/connect?state=empty");
-  await page.getByRole("link", { name: "Вернуться в чат" }).click();
+  await page.getByRole("link", { name: "Назад в чат" }).click();
   await expect(page).toHaveURL(/\/chat\?state=success/);
 });
 
