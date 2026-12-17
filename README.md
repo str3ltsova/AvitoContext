@@ -4,7 +4,7 @@
 
 [Видео чистого запуска на новой базе Supabase · 1 мин 48 с](docs/video/clean-install.mp4) · [Как повторить проверку](#видеопроверка-чистой-установки)
 
-[История разработки по 17 коммитам](docs/specs/feature-history.md) — исходные планы, спецификации, критерии и тесты по этапам проекта.
+[История разработки по 17 коммитам](docs/specs/feature-history.md) — у каждого изменения отмечено, какие материалы уже были в коммите и какие планы восстановлены после реализации.
 
 ## Экраны и состояния КТ-2
 
@@ -85,7 +85,7 @@ npm run dev
 
 ```bash
 git switch --detach 2b843d4
-git restore --source=origin/main --worktree -- scripts/clean-install
+git restore --source=195da5f5259775eb45cb949cbb60bd52b49e5440 --worktree -- scripts/clean-install
 npm ci
 npm ci --prefix scripts/clean-install --ignore-scripts
 ```
