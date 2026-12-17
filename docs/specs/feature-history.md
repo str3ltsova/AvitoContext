@@ -1,6 +1,6 @@
 # Как проверить историю разработки «Авито Контекст»
 
-[Датированные выдержки из переписки до коммитов](original-planning.md).
+[Исходные спецификации и дополнительная сводка планирования](original-planning.md).
 
 [Сданная версия 2b843d4](https://github.com/str3ltsova/AvitoContext/tree/2b843d411f2a739796ceeb331ba3561d7e6aebb6) · [Успешная проверка этой версии в GitHub Actions](https://github.com/str3ltsova/AvitoContext/actions/runs/49829804085) · [Тесты в сданной версии](https://github.com/str3ltsova/AvitoContext/tree/2b843d411f2a739796ceeb331ba3561d7e6aebb6/tests)
 
