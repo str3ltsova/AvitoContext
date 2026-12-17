@@ -2,6 +2,7 @@
 
 import { RentalAssistant } from "@/components/rental-assistant";
 
+import contractPages from "@/lib/contract-template.json";
 import { fetchAccountApi } from "@/lib/account-api";
 import { normalizeRussianUiText } from "@/lib/ui-text";
 import Link from "next/link";
@@ -12,7 +13,27 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { CONTRACT_AWAITING_SIGNATURE, CONTRACT_CHANGES_PENDING, CONTRACT_GOSKEY_SIGNING, CONTRACT_LANDLORD_SIGNED, CONTRACT_SIGNED, CONTRACT_TENANT_SIGNED, getActiveDealIdStorageKey, getContractReadyStorageKey, getContractSignatureNotificationStorageKey, getContractStageStorageKey, mergeContractSignatureStatus } from "@/lib/contract-stage";
 
 export type ContractView = "terms" | "full-terms" | "suggest-changes" | "document" | "prepare-documents" | "generating" | "goskey" | "goskey-waiting" | "goskey-complete" | "payment";
-type DocumentHighlight = { rects: Array<{ page: number; top: number; height: number }>; id: number };
+// Keep sections together even when they continue onto the next page.
+const contractSections = (() => {
+  let section = 1;
+  return contractPages.map((paragraphs) => {
+    const groups: { section: number; paragraphs: string[] }[] = [];
+    for (const paragraph of paragraphs) {
+      const heading = paragraph.match(/^([1-9])\. /);
+      if (heading) section = Number(heading[1]);
+      let group = groups[groups.length - 1];
+      if (!group || group.section !== section) {
+        group = { section, paragraphs: [] };
+        groups.push(group);
+      }
+      group.paragraphs.push(paragraph);
+    }
+    return groups;
+  });
+})();
+
+type DocumentSection = 1 | 2 | 3 | 5 | 8 | 9;
+type DocumentHighlight = { section: DocumentSection };
 type ContractProposal = { id: string; clause: string; comment: string; status: "pending" | "accepted" | "rejected"; created_at: string; resolved_at?: string | null; author_role?: ChatRole };
 const localContractProposalsKey = "avito:contract-change-proposals";
 
@@ -79,7 +100,6 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
   const [selectedClause, setSelectedClause] = useState("");
   const [proposalComment, setProposalComment] = useState("");
   const touchStartX = useRef<number | null>(null);
-  const highlightSequence = useRef(0);
   const initialSigningStarted = useRef(false);
 
   useEffect(() => {
@@ -323,17 +343,13 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
     updateUrl({ page });
   }, [updateUrl]);
 
-  function navigateToDocumentPage(rects: DocumentHighlight["rects"]) {
-    const { page, top } = rects[0];
-    setDocumentPage(page);
-    highlightSequence.current += 1;
-    setDocumentHighlight({ rects, id: highlightSequence.current });
+  function highlightDocumentSection(section: DocumentSection) {
+    setDocumentHighlight({ section });
     const root = document.querySelector<HTMLElement>("[data-contract-scroll]");
-    const target = document.querySelector<HTMLElement>(`[data-contract-page="${page}"]`);
+    const target = document.querySelector<HTMLElement>(`[data-contract-section="${section}"]`);
     if (!root || !target) return;
-    const pageTop = target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
-    const highlightTop = pageTop + target.getBoundingClientRect().height * (top / 100);
-    root.scrollTo({ top: Math.max(0, highlightTop - root.clientHeight * 0.34), behavior: "smooth" });
+    const top = target.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
+    root.scrollTo({ top: Math.max(0, top - 48), behavior: "smooth" });
   }
 
   function acceptTerms() {
@@ -733,7 +749,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
         ) : view === "suggest-changes" ? (
           <ChangeProposal comment={proposalComment} error={proposalError} onCommentChange={setProposalComment} onSelect={setSelectedClause} selected={selectedClause} />
         ) : (
-          <RentalDocument highlight={documentHighlight} initialPage={documentPage} onHighlightEnd={() => setDocumentHighlight(null)} onOpenHistory={openHistory} onPageChange={setDocumentPage} readOnly={readOnly} title={documentTitle} />
+          <RentalDocument highlight={documentHighlight} initialPage={documentPage} onOpenHistory={openHistory} onPageChange={setDocumentPage} readOnly={readOnly} title={documentTitle} />
         )}
         {proposalError && view === "document" && !historyOpen && <p className="mx-auto mt-2 w-full max-w-[366px] text-caption text-[#E84B4B]" role="alert">{proposalError}</p>}
         {historyOpen && view !== "prepare-documents" && view !== "generating" && <HistoryDialog afterSubmit={historyAfterSubmit} busy={proposalBusy} error={proposalError} onClose={closeHistory} onContinue={() => { setHistoryOpen(false); setHistoryAfterSubmit(false); }} onHome={() => router.push(backHref)} onResolve={resolveProposal} proposals={proposalHistory} readOnly={readOnly} role={role} />}
@@ -771,12 +787,12 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
             ) : view === "document" ? (
               <div className="grid gap-3">
                 <nav aria-label="Разделы договора" className="flex flex-wrap gap-1.5">
-                  {!conditionsCorrected && <DocumentSectionTag neutral={role === "landlord"} warning={role !== "landlord"} aria-label="Обязанности: проверьте пункт" onClick={() => navigateToDocumentPage([{ page: 1, top: 87, height: 13 }, { page: 2, top: 0, height: 79 }])}>Обязанности</DocumentSectionTag>}
-                  <DocumentSectionTag neutral={role === "landlord"} aria-label="Предмет договора: верный пункт" onClick={() => navigateToDocumentPage([{ page: 1, top: 24, height: 63 }])}>Предмет договора</DocumentSectionTag>
-                  {conditionsCorrected && <DocumentSectionTag neutral={role === "landlord"} aria-label="Обязанности: верный пункт" onClick={() => navigateToDocumentPage([{ page: 1, top: 87, height: 13 }, { page: 2, top: 0, height: 79 }])}>Обязанности</DocumentSectionTag>}
-                  <DocumentSectionTag neutral={role === "landlord"} aria-label="Оплата: верный пункт" onClick={() => navigateToDocumentPage([{ page: 2, top: 84, height: 16 }, { page: 3, top: 0, height: 27 }])}>Оплата</DocumentSectionTag>
-                  <DocumentSectionTag neutral={role === "landlord"} aria-label="Срок аренды: верный пункт" onClick={() => navigateToDocumentPage([{ page: 3, top: 60, height: 40 }, { page: 4, top: 0, height: 10 }])}>Срок аренды</DocumentSectionTag>
-                  <DocumentSectionTag neutral={role === "landlord"} aria-label="Реквизиты и подписи: верный пункт" onClick={() => navigateToDocumentPage([{ page: 4, top: 68, height: 32 }, { page: 5, top: 0, height: 20 }])}>Реквизиты и подписи</DocumentSectionTag>
+                  {!conditionsCorrected && <DocumentSectionTag neutral={role === "landlord"} warning={role !== "landlord"} aria-label="Обязанности: проверьте пункт" onClick={() => highlightDocumentSection(2)}>Обязанности</DocumentSectionTag>}
+                  <DocumentSectionTag neutral={role === "landlord"} aria-label="Предмет договора: верный пункт" onClick={() => highlightDocumentSection(1)}>Предмет договора</DocumentSectionTag>
+                  {conditionsCorrected && <DocumentSectionTag neutral={role === "landlord"} aria-label="Обязанности: верный пункт" onClick={() => highlightDocumentSection(2)}>Обязанности</DocumentSectionTag>}
+                  <DocumentSectionTag neutral={role === "landlord"} aria-label="Оплата: верный пункт" onClick={() => highlightDocumentSection(3)}>Оплата</DocumentSectionTag>
+                  <DocumentSectionTag neutral={role === "landlord"} aria-label="Срок аренды: верный пункт" onClick={() => highlightDocumentSection(5)}>Срок аренды</DocumentSectionTag>
+                  <DocumentSectionTag neutral={role === "landlord"} aria-label="Реквизиты и подписи: верный пункт" onClick={() => highlightDocumentSection(8)}>Реквизиты и подписи</DocumentSectionTag>
                 </nav>
                 {readOnly ? <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary" onClick={() => router.push(backHref)} type="button">Вернуться к документам</button> : role === "landlord" ? <div className="grid gap-2">
                   <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary disabled:cursor-wait disabled:opacity-60" disabled={signatureSending || (accountMode && !dealResolved)} onClick={sendForSignature} type="button">{signatureSending ? "Отправляем…" : "Подтвердить договор"}</button>
@@ -1100,7 +1116,7 @@ function DocumentSectionTag({ children, onClick, warning = false, neutral = fals
   return <button {...props} className={`rounded-pill px-2 py-1 text-[14px] leading-5 transition-colors ${neutral ? "bg-surface text-secondary hover:bg-[#E8E8E8]" : warning ? "bg-[#FFF6F6] text-[#E84B4B] hover:bg-[#FDECEC]" : "bg-[#F2FFF6] text-[#166536] hover:bg-[#E8F8EE]"}`} onClick={onClick} type="button">{children}</button>;
 }
 
-function RentalDocument({ title, initialPage, onPageChange, highlight, onHighlightEnd, readOnly = false, onOpenHistory }: { title: string; initialPage: number; onPageChange: (page: number) => void; highlight: DocumentHighlight | null; onHighlightEnd: () => void; readOnly?: boolean; onOpenHistory: () => void }) {
+function RentalDocument({ title, initialPage, onPageChange, highlight, readOnly = false, onOpenHistory }: { title: string; initialPage: number; onPageChange: (page: number) => void; highlight: DocumentHighlight | null; readOnly?: boolean; onOpenHistory: () => void }) {
   const [currentPage, setCurrentPage] = useState(1);
   const restoredPosition = useRef(false);
   const pageCount = 5;
@@ -1136,17 +1152,20 @@ function RentalDocument({ title, initialPage, onPageChange, highlight, onHighlig
       <div className="sticky top-0 z-10 mb-3 flex items-center justify-between"><span className="rounded-pill bg-secondary-action px-3 py-1 text-caption text-brand">{currentPage} из {pageCount}</span>{readOnly && <button className="rounded-pill bg-secondary-action px-3 py-1 text-caption text-brand" onClick={onOpenHistory} type="button">История правок</button>}</div>
       <div className="grid gap-3">
         {Array.from({ length: pageCount }, (_, index) => (
-          <article className="relative overflow-hidden bg-canvas shadow-card" data-contract-page={index + 1} key={index}>
-            <img alt={`Страница ${index + 1} договора найма`} className="block h-auto w-full" height={1404} loading={index < 2 ? "eager" : "lazy"} src={`/local-contract/page-${index + 1}.png`} width={993} />
-            {highlight?.rects.map((rect, rectIndex) => rect.page === index + 1 && (
-              <span
-                aria-hidden="true"
-                className="contract-document-highlight"
-                key={`${highlight.id}-${rect.page}`}
-                onAnimationEnd={rectIndex === highlight.rects.length - 1 ? onHighlightEnd : undefined}
-                style={{ top: `${rect.top}%`, height: `${rect.height}%` }}
-              />
+          <article className="space-y-3 rounded-control bg-canvas p-4 text-[14px] leading-relaxed text-ink shadow-card" data-contract-page={index + 1} key={index}>
+            {index === 0 && <h2 className="text-center text-heading-small font-medium">Договор найма квартиры</h2>}
+            {contractSections[index].map((group) => (
+              <section
+                className={`space-y-3 rounded-control ${(group.section === highlight?.section || (highlight?.section === 8 && group.section === 9)) ? "bg-secondary-action p-2 ring-2 ring-brand" : ""}`}
+                data-contract-section={group.section}
+                key={group.section}
+              >
+                {group.paragraphs.map((paragraph, paragraphIndex) => (
+                  <p className={/^[1-9]\. /.test(paragraph) ? "font-semibold" : ""} key={paragraphIndex}>{paragraph}</p>
+                ))}
+              </section>
             ))}
+            <span className="block text-right text-caption text-secondary">{index + 1}</span>
           </article>
         ))}
       </div>
