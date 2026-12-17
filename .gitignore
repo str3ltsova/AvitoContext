@@ -9,4 +9,3 @@ playwright-report/
 coverage/
 .DS_Store
 
-/public/local-contract/
