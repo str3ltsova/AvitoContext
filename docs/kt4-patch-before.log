@@ -1,0 +1,55 @@
+Исходный обработчик PATCH до 770c748. Текущий регрессионный тест с проверкой типа ответа.
+2b843d411f2a739796ceeb331ba3561d7e6aebb6
+
+> technical-literacy-starter@1.0.0 test
+> vitest run tests/unit/deal-route.test.ts
+
+
+ RUN  v4.1.12 <repo>
+
+ ❯ tests/unit/deal-route.test.ts (2 tests | 2 failed) 6ms
+     × отклоняет некорректное JSON-тело null с HTTP 400 3ms
+     × отклоняет некорректное JSON-тело [] с HTTP 400 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/deal-route.test.ts > PATCH /api/deals/[id] > отклоняет некорректное JSON-тело null с HTTP 400
+TypeError: Cannot use 'in' operator to search for 'apartment' in null
+ ❯ app/api/deals/[id]/route.ts:28:62
+     26|
+     27|   const allowed = ["apartment", "district", "address", "area_sqm", "re…
+     28|   const changes = Object.fromEntries(allowed.filter((key) => key in in…
+       |                                                              ^
+     29|   if (!Object.keys(changes).length) return NextResponse.json({ error: …
+     30|   if ("apartment" in changes && (typeof changes.apartment !== "string"…
+ ❯ Module.PATCH app/api/deals/[id]/route.ts:28:46
+ ❯ tests/unit/deal-route.test.ts:21:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/deal-route.test.ts > PATCH /api/deals/[id] > отклоняет некорректное JSON-тело [] с HTTP 400
+AssertionError: expected { error: 'Нет данных для изменения.' } to deeply equal { Object (error) }
+
+- Expected
++ Received
+
+  {
+-   "error": "Проверьте формат отправленных данных.",
++   "error": "Нет данных для изменения.",
+  }
+
+ ❯ tests/unit/deal-route.test.ts:32:35
+     30|     if (!response) throw new Error("PATCH не вернул ответ.");
+     31|     expect(response.status).toBe(400);
+     32|     expect(await response.json()).toEqual({
+       |                                   ^
+     33|       error: "Проверьте формат отправленных данных.",
+     34|     });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  12:24:30
+   Duration  149ms (transform 23ms, setup 0ms, import 77ms, tests 6ms, environment 0ms)

@@ -67,6 +67,10 @@ export async function PATCH(request: NextRequest, { params }: RouteContext) {
   if (currentDealError || !currentDeal) return NextResponse.json({ error: "Сделка не найдена или у вас нет доступа." }, { status: 404 });
   if (currentDeal.tenant_id !== identity.user.id && currentDeal.landlord_id !== identity.user.id) return NextResponse.json({ error: "Нет доступа к этой сделке." }, { status: 403 });
 
+  if (currentDeal.landlord_id !== identity.user.id && Object.keys(changes).some(key => key !== "current_stage")) {
+    return NextResponse.json({ error: "Условия объявления может менять только арендодатель." }, { status: 403 });
+  }
+
   const watchedKeys = ["apartment", "district", "address", "area_sqm", "rent_amount", "move_in", "current_stage", "status"] as const;
   const changedKeys = watchedKeys.filter((key) => key in changes && changes[key] !== currentDeal[key]);
 
