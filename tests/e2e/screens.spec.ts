@@ -1,8 +1,14 @@
 import { expect, test } from "@playwright/test";
 
-test("главная открывает карточку предстоящей аренды", async ({ page }) => {
+test("главная открывает форму входа", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/\/deal\?state=success/);
+  await expect(page).toHaveURL(/\/auth$/);
+  await expect(page.getByRole("heading", { name: "Вход в сервис" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Войти", exact: true })).toBeVisible();
+});
+
+test("демо открывает карточку предстоящей аренды", async ({ page }) => {
+  await page.goto("/deal?state=success");
   const card = page.getByRole("article", { name: "Предстоящая аренда" });
   await expect(card).toContainText("Однокомнатная квартира");
   await expect(card).toContainText("Необходим договор");
