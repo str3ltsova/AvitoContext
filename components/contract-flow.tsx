@@ -2,6 +2,7 @@
 
 import { RentalAssistant } from "@/components/rental-assistant";
 
+import contractPages from "@/lib/contract-template.json";
 import { fetchAccountApi } from "@/lib/account-api";
 import { normalizeRussianUiText } from "@/lib/ui-text";
 import Link from "next/link";
@@ -666,7 +667,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
                   <img alt="" className="size-6 flex-none" height={24} src="/assets/icon-back.svg" width={24} />
                 </button>
                 <span className="truncate text-center text-body font-medium">{documentTitle}</span>
-                <a aria-label="Скачать договор в PDF" className="ml-auto flex size-9 items-center justify-center rounded-control text-ink hover:bg-surface" download href="/local-contract/dogovor-naima-kvartiry-zapolnen.pdf"><DownloadIcon /></a>
+                <button aria-label="Печать договора или сохранение в PDF" className="ml-auto flex size-9 items-center justify-center rounded-control text-ink hover:bg-surface" onClick={() => window.print()} type="button"><DownloadIcon /></button>
               </div>
             ) : (
         <div className="flex h-11 w-full items-center justify-between gap-2">
@@ -1137,7 +1138,15 @@ function RentalDocument({ title, initialPage, onPageChange, highlight, onHighlig
       <div className="grid gap-3">
         {Array.from({ length: pageCount }, (_, index) => (
           <article className="relative overflow-hidden bg-canvas shadow-card" data-contract-page={index + 1} key={index}>
-            <img alt={`Страница ${index + 1} договора найма`} className="block h-auto w-full" height={1404} loading={index < 2 ? "eager" : "lazy"} src={`/local-contract/page-${index + 1}.png`} width={993} />
+            <div className="min-h-[480px] space-y-3 bg-white px-5 py-6 text-[12px] leading-relaxed text-[#222] print:min-h-0">
+              {index === 0 && <div className="mb-5 text-center">
+                <h2 className="text-base font-semibold">Договор найма квартиры</h2>
+                <p>Наймодатель и Наниматель, участники сделки, заключили настоящий договор.</p>
+              </div>}
+              {contractPages[index].map((paragraph, paragraphIndex) => (
+                <p key={paragraphIndex}>{paragraph}</p>
+              ))}
+            </div>
             {highlight?.rects.map((rect, rectIndex) => rect.page === index + 1 && (
               <span
                 aria-hidden="true"
