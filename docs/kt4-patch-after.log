@@ -1,0 +1,13 @@
+Обработчик после 770c748, с уточнением прав из ревью.
+
+> technical-literacy-starter@1.0.0 test
+> vitest run tests/unit/deal-route.test.ts
+
+
+ RUN  v4.1.12 <repo>
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  12:24:53
+   Duration  145ms (transform 26ms, setup 0ms, import 79ms, tests 4ms, environment 0ms)
