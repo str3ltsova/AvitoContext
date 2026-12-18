@@ -40,7 +40,7 @@ export function ChatActions({ role, accountMode = false }: { role: ChatRole; acc
         screen,
       )}
       <button
-        className="flex min-h-13 w-full cursor-pointer items-center justify-center rounded-button bg-secondary-action px-6 py-3 text-button font-medium text-brand transition-colors hover:bg-secondary-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:bg-secondary-action-pressed"
+        className="flex min-h-13 w-full cursor-pointer items-center justify-center rounded-button bg-neutral-action px-6 py-3 text-button font-medium text-ink transition-colors hover:bg-neutral-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:bg-neutral-action-pressed"
         onClick={() => setFeedback(declineCopy)}
         type="button"
       >

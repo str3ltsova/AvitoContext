@@ -406,7 +406,7 @@ export function InspectionChecklist({ backHref, draftKey }: { backHref: string; 
         </label>
         {formError && <p className="text-caption text-danger" role="alert">{formError}</p>}
         <button className="min-h-11 rounded-button bg-primary px-4 text-on-primary" disabled={saving} type="submit">{saving ? "Сохраняем…" : "Сохранить"}</button>
-        <button className="min-h-11 rounded-button bg-surface px-4" disabled={saving} onClick={() => dialog.current?.close()} type="button">Отмена</button>
+        <button className="min-h-11 rounded-button bg-neutral-action px-4 text-ink hover:bg-neutral-action-pressed" disabled={saving} onClick={() => dialog.current?.close()} type="button">Отмена</button>
       </form>}
     </dialog>
   </section>;

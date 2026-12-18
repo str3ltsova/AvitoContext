@@ -55,7 +55,7 @@ export function AddListingLink({ href }: { href: string }) {
   return (
     <div className="mx-auto w-full max-w-7xl px-gutter pb-2 pt-2 @md:px-8 @md:pb-4 @lg:px-12">
       {loading ? <DealActionPlaceholder /> : (
-        <Link className="flex min-h-13 items-center justify-center rounded-button bg-secondary-action px-6 py-3 text-button font-medium text-brand" href={href}>Добавить объявление</Link>
+        <Link className="flex min-h-13 items-center justify-center rounded-button bg-neutral-action px-6 py-3 text-button font-medium text-ink" href={href}>Добавить объявление</Link>
       )}
     </div>
   );
