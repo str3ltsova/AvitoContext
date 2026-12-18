@@ -15,7 +15,10 @@ export function openAssistant() {
   window.dispatchEvent(new Event("assistant-open"));
 }
 
-export function RentalAssistant() {
+export function RentalAssistant({ iconOnly = false }: { iconOnly?: boolean }) {
+  if (iconOnly) return <button aria-label="Спросить о договоре" title="Спросить о договоре" type="button" className="flex size-9 items-center justify-center rounded-control text-brand hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand" onClick={openAssistant}>
+    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M10 4 12.5 11 19 13.5 12.5 16 10 23 7.5 16 1 13.5 7.5 11Z M19 1v7m-3.5-3.5h7"/></svg>
+  </button>;
   return <button type="button" className="flex min-h-11 shrink-0 items-center gap-1 text-caption text-brand" onClick={openAssistant}>
       <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M10 4 12.5 11 19 13.5 12.5 16 10 23 7.5 16 1 13.5 7.5 11Z M19 1v7m-3.5-3.5h7"/></svg>
       Спросить о договоре

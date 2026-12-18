@@ -690,7 +690,12 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
                   <img alt="" className="size-6 flex-none" height={24} src="/assets/icon-back.svg" width={24} />
                   Сделки
                 </Link>
-                <button className="flex-none text-caption text-brand" onClick={openHistory} type="button">История правок</button>
+                {view === "terms" || view === "full-terms" ? <div className="flex flex-none items-center gap-2">
+                  <button aria-label="История правок" title="История правок" className="flex size-9 items-center justify-center rounded-control text-brand hover:bg-surface focus-visible:outline-2 focus-visible:outline-brand" onClick={openHistory} type="button">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg>
+                  </button>
+                  <RentalAssistant iconOnly />
+                </div> : <button className="flex-none text-caption text-brand" onClick={openHistory} type="button">История правок</button>}
               </div>
             )
           )}
@@ -985,7 +990,6 @@ function RentalTerms({ selected, corrected, onShowFull, onShowSummary, onOpen }:
         <h1 className="text-heading-large font-medium" id="rental-terms-title">Проверьте условия</h1>
         <div className="flex flex-wrap items-center justify-between gap-x-2">
           <p className="text-caption text-secondary">Версия {corrected ? "2" : "1"} от 16 ноября 2026</p>
-          <RentalAssistant />
         </div>
       </header>
       <TermsToggle className="mt-1" selected={selected === "terms" ? "summary" : "full"} onShowFull={onShowFull} onShowSummary={onShowSummary} />
