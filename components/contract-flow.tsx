@@ -702,7 +702,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
         </div>
       </header>
 
-      <main aria-busy={waitingForCurrentTerms || undefined} className={`no-scrollbar min-h-0 flex-1 ${view === "generating" ? "relative overflow-hidden p-0" : view === "goskey-complete" && role === "tenant" ? "flex flex-col overflow-y-auto px-0 py-0" : view === "payment" && paymentComplete && role === "tenant" ? "flex flex-col overflow-y-auto px-0 pb-0 pt-3" : view === "payment" ? `flex flex-col overflow-y-auto px-gutter pb-0 @md:px-8 ${role === "tenant" ? "pt-[8px]" : "pt-6"}` : view === "goskey-waiting" || view === "goskey-complete" ? "flex flex-col overflow-y-auto px-gutter pb-5 pt-4 @md:px-8 @md:pt-6" : `${view === "terms" && conditionsCorrected ? "overflow-hidden" : "overflow-y-auto"} px-gutter pb-5 pt-4 @md:px-8 @md:pt-6`} @lg:mx-auto @lg:w-full @lg:max-w-xl`} data-contract-scroll onTouchStart={view === "terms" || view === "full-terms" ? (event) => { touchStartX.current = event.touches[0]?.clientX ?? null; } : undefined} onTouchEnd={view === "terms" || view === "full-terms" ? (event) => {
+      <main aria-busy={waitingForCurrentTerms || undefined} className={`no-scrollbar min-h-0 flex-1 ${view === "generating" ? "relative overflow-hidden p-0" : view === "goskey-complete" && role === "tenant" ? "flex flex-col overflow-y-auto px-0 py-0" : view === "payment" && paymentComplete && role === "tenant" ? "flex flex-col overflow-y-auto px-0 pb-0 pt-3" : view === "payment" ? `flex flex-col overflow-y-auto px-gutter pb-0 @md:px-8 ${role === "tenant" ? "pt-[8px]" : "pt-6"}` : view === "goskey-waiting" || view === "goskey-complete" ? "flex flex-col overflow-y-auto px-gutter pb-5 pt-4 @md:px-8 @md:pt-6" : view === "terms" || view === "full-terms" ? `${view === "terms" && conditionsCorrected ? "overflow-hidden" : "overflow-y-auto"} px-gutter pb-5 @md:px-8` : `overflow-y-auto px-gutter pb-5 pt-4 @md:px-8 @md:pt-6`} @lg:mx-auto @lg:w-full @lg:max-w-xl`} data-contract-scroll onTouchStart={view === "terms" || view === "full-terms" ? (event) => { touchStartX.current = event.touches[0]?.clientX ?? null; } : undefined} onTouchEnd={view === "terms" || view === "full-terms" ? (event) => {
         const start = touchStartX.current;
         const end = event.changedTouches[0]?.clientX;
         touchStartX.current = null;
@@ -986,12 +986,14 @@ function ContractTermsSkeleton() {
 function RentalTerms({ selected, corrected, onShowFull, onShowSummary, onOpen }: { selected: "terms" | "full-terms"; corrected: boolean; onShowFull: () => void; onShowSummary: () => void; onOpen: (title: string) => void }) {
   return (
     <section aria-labelledby="rental-terms-title" className="pb-4">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-heading-large font-medium" id="rental-terms-title">Проверьте условия</h1>
-        <p className="text-caption text-secondary">Версия {corrected ? "2" : "1"} от 16 ноября 2026</p>
-      </header>
-      <TermsToggle className="mt-3" selected={selected === "terms" ? "summary" : "full"} onShowFull={onShowFull} onShowSummary={onShowSummary} />
-      {selected === "terms" ? <div className="mt-4 grid gap-4">
+      <div className="sticky top-0 z-10 bg-canvas pb-4 pt-4 @md:pt-6">
+        <header className="flex flex-col gap-2">
+          <h1 className="text-heading-large font-medium" id="rental-terms-title">Проверьте условия</h1>
+          <p className="text-caption text-secondary">Версия {corrected ? "2" : "1"} от 16 ноября 2026</p>
+        </header>
+        <TermsToggle className="mt-3" selected={selected === "terms" ? "summary" : "full"} onShowFull={onShowFull} onShowSummary={onShowSummary} />
+      </div>
+      {selected === "terms" ? <div className="grid gap-4">
         {corrected ? <article className="rounded-[20px] border border-[#F2F1F0] bg-canvas p-4 shadow-card">
           <span className="inline-flex min-h-6 items-center rounded-pill bg-[#F2FFF6] px-3 py-1 text-[12px] font-medium leading-4 text-[#166536]">Все в порядке, можно подписывать</span>
           <h2 className="mt-2 text-[20px] font-semibold leading-6 text-ink">Ключевые условия совпадают</h2>
@@ -1009,7 +1011,7 @@ function RentalTerms({ selected, corrected, onShowFull, onShowSummary, onOpen }:
             </div>
           </div>
         </section>
-      </div> : <div className="mt-5 grid gap-4">
+      </div> : <div className="grid gap-4">
         {!corrected && <button className="flex w-full items-center gap-4 rounded-[20px] border border-[#F2F1F0] bg-canvas p-4 text-left" onClick={() => onOpen("Договор найма жилого помещения")} type="button">
           <span className="flex size-12 flex-none items-center justify-center rounded-[16px] bg-[#FFF6F6] text-[#E84B4B]"><AlertOutlineIcon /></span>
           <span className="min-w-0 flex-1">
