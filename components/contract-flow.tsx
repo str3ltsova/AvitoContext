@@ -775,7 +775,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
       {(view === "terms" || view === "full-terms" || view === "suggest-changes" || view === "document" || view === "goskey" || view === "goskey-waiting" || view === "goskey-complete" || view === "payment") && (
         <footer className={`flex-none bg-canvas ${(view === "terms" || view === "full-terms") && conditionsCorrected ? "border-t border-[#E8E8E8]" : ""}`}>
           <div className={`mx-auto w-[calc(100%-32px)] max-w-[366px] ${view === "payment" && role === "tenant" && !paymentComplete ? "h-[84px] pb-8 pt-0" : view === "payment" && paymentComplete && role === "tenant" || view === "goskey-complete" && role === "tenant" ? "h-[158px] pt-6" : "pb-2 pt-2 @md:pb-4"}`}>
-            {view === "payment" ? role === "tenant" && paymentComplete ? <div className="grid h-[104px] grid-rows-2">
+            {view === "payment" ? role === "tenant" && paymentComplete ? <div className="grid gap-2">
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 font-button text-button-primary font-[450] text-on-primary" onClick={() => router.push(`/plan?role=tenant${accountMode ? "&account=1&mode=database" : ""}`)} type="button">Открыть план переезда</button>
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 px-6 font-button text-button-primary font-[450] text-ink" onClick={() => router.push(backHref)} type="button">На главную</button>
             </div> : role === "tenant" && !paymentComplete ? <div className="grid gap-2">
@@ -784,7 +784,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
             </div> : <div className="grid gap-2">
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-medium text-on-primary" onClick={() => router.push(backHref)} type="button">На главную</button>
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 px-6 text-[16px] font-medium text-ink" onClick={() => router.push(`/documents?role=${role}${accountMode ? "&account=1&mode=database" : ""}`)} type="button">Перейти в документы</button>
-            </div> : view === "goskey-complete" && role === "tenant" ? <div className="grid h-[104px] grid-rows-2 gap-0">
+            </div> : view === "goskey-complete" && role === "tenant" ? <div className="grid gap-2">
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-medium text-on-primary" onClick={() => setView("payment")} type="button">Перейти к оплате</button>
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 px-6 text-[16px] font-medium text-ink" onClick={() => router.push(backHref)} type="button">На главную</button>
             </div> : view === "goskey-waiting" || view === "goskey-complete" ? <div className="grid gap-2">
