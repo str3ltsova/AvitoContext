@@ -816,7 +816,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
                   <>
                     <div className="grid gap-2">
                       <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary transition-colors hover:bg-primary-pressed" onClick={acceptTerms} type="button">Условия подходят</button>
-                      <button className="flex h-[44px] w-full items-center justify-center rounded-button px-6 text-[16px] font-normal text-ink" onClick={openProposal} type="button">Предложить изменения</button>
+                      <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-secondary-action px-6 text-[16px] font-normal text-brand transition-colors hover:bg-secondary-action-pressed" onClick={openProposal} type="button">Предложить изменения</button>
                     </div>
                   </>
                 ) : (
