@@ -5,6 +5,7 @@ import { RentalAssistant } from "@/components/rental-assistant";
 import contractPages from "@/lib/contract-template.json";
 import { fetchAccountApi } from "@/lib/account-api";
 import { normalizeRussianUiText } from "@/lib/ui-text";
+import { findContractMismatches, rentalConditions, repairClause } from "@/lib/contract-review";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
@@ -752,7 +753,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
         ) : view === "terms" || view === "full-terms" ? (
           <RentalTerms corrected={conditionsCorrected} selected={view} onShowFull={() => setView("full-terms")} onShowSummary={() => setView("terms")} onOpen={(title) => { setDocumentTitle(title); setDocumentReturnView(view === "full-terms" ? "full-terms" : "terms"); setView("document"); }} />
         ) : view === "suggest-changes" ? (
-          <ChangeProposal comment={proposalComment} error={proposalError} onCommentChange={setProposalComment} onSelect={setSelectedClause} selected={selectedClause} />
+          <ChangeProposal comment={proposalComment} error={proposalError} mismatches={findContractMismatches(rentalConditions, conditionsCorrected)} onCommentChange={setProposalComment} onSelect={setSelectedClause} selected={selectedClause} />
         ) : (
           <RentalDocument highlight={documentHighlight} initialPage={documentPage} onOpenHistory={openHistory} onPageChange={setDocumentPage} readOnly={readOnly} title={documentTitle} />
         )}
@@ -1036,12 +1037,12 @@ function MismatchCard({ full = false }: { full?: boolean }) {
     <h2 className="mt-2 text-[20px] font-semibold leading-6 text-ink">Найдено расхождение условий</h2>
     <p className="mt-1 text-caption leading-5 text-secondary">Сначала уточните, кто платит за ремонт техники при обычном износе.</p>
     <div className="mt-4 border-t border-[#E8E8E8] pt-4">
-      <p className="text-[16px] font-medium leading-5 text-ink">Пункт 6.2. Ремонт техники</p>
+      <p className="text-[16px] font-medium leading-5 text-ink">{repairClause}</p>
       <div className="mt-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2 text-caption leading-4">
         <span className="text-secondary">В договоре</span>
-        <span className="text-right text-ink">Платит арендатор</span>
+        <span className="text-right text-ink">{rentalConditions[0].inContract}</span>
         <span className="text-secondary">По согласованным условиям</span>
-        <span className="text-right text-ink">Платит собственник</span>
+        <span className="text-right text-ink">{rentalConditions[0].agreed}</span>
       </div>
     </div>
   </article>;
@@ -1058,23 +1059,30 @@ const contractClauses = [
   "Пункт 4. Обеспечительный платеж",
   "Пункт 5. Передача квартиры и ключей",
   "Пункт 6. Обязанности сторон",
-  "Пункт 6.2. Ремонт техники",
+  repairClause,
   "Пункт 7. Ответственность сторон",
   "Пункт 8. Расторжение договора",
   "Другое условие",
 ];
 
-function ChangeProposal({ selected, comment, error, onSelect, onCommentChange }: { selected: string; comment: string; error: string; onSelect: (value: string) => void; onCommentChange: (value: string) => void }) {
+function ChangeProposal({ selected, comment, error, mismatches, onSelect, onCommentChange }: { selected: string; comment: string; error: string; mismatches: ReturnType<typeof findContractMismatches>; onSelect: (value: string) => void; onCommentChange: (value: string) => void }) {
   return <section aria-labelledby="change-proposal-title" className="pb-4">
     <h1 className="text-heading-large font-medium" id="change-proposal-title">Предложить изменения</h1>
-    <p className="mt-1 text-[14px] leading-5 text-secondary">Выберите пункт договора и напишите, что нужно изменить</p>
+    <p className="mt-1 text-[14px] leading-5 text-secondary">Выберите готовый комментарий по найденному расхождению или напишите свой.</p>
+    {mismatches.length > 0 && <fieldset className="mt-5 grid gap-2">
+      <legend className="mb-2 text-[14px] font-medium text-ink">Готовые комментарии</legend>
+      {mismatches.map((mismatch) => <div className="grid gap-2" key={mismatch.clause}>
+        <p className="text-caption text-secondary">{mismatch.clause} · найдено расхождение</p>
+        {mismatch.suggestions.map((suggestion) => <button aria-pressed={selected === mismatch.clause && comment === suggestion} className={`rounded-control border p-3 text-left text-[14px] leading-5 text-ink ${selected === mismatch.clause && comment === suggestion ? "border-brand bg-secondary-action" : "border-line bg-surface"}`} key={suggestion} onClick={() => { onSelect(mismatch.clause); onCommentChange(suggestion); }} type="button">{suggestion}</button>)}
+      </div>)}
+    </fieldset>}
     <label className="mt-5 block text-[14px] font-medium text-ink" htmlFor="contract-clause">Пункт договора</label>
     <select id="contract-clause" className="mt-2 h-12 w-full rounded-control border-0 bg-surface px-3 text-[14px] leading-5 text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand" onChange={(event) => onSelect(event.target.value)} value={selected}>
       <option disabled value="">Выберите пункт договора</option>
       {contractClauses.map((clause) => <option key={clause} value={clause}>{clause}</option>)}
     </select>
-    <label className="mt-5 block text-[14px] font-medium text-ink" htmlFor="change-comment">Комментарий</label>
-    <textarea id="change-comment" className="mt-2 min-h-28 w-full resize-y rounded-control bg-surface p-3 text-[14px] leading-5 text-ink outline-none placeholder:text-secondary focus-visible:ring-2 focus-visible:ring-brand" onChange={(event) => onCommentChange(event.target.value)} placeholder="Опишите, что нужно изменить" value={comment} />
+    <label className="mt-5 block text-[14px] font-medium text-ink" htmlFor="change-comment">Ваш комментарий</label>
+    <textarea id="change-comment" maxLength={3000} className="mt-2 min-h-28 w-full resize-y rounded-control bg-surface p-3 text-[14px] leading-5 text-ink outline-none placeholder:text-secondary focus-visible:ring-2 focus-visible:ring-brand" onChange={(event) => onCommentChange(event.target.value)} placeholder="Напишите свой комментарий или отредактируйте готовый" value={comment} />
     {error && <p className="mt-3 text-caption text-[#E84B4B]" role="alert">{error}</p>}
   </section>;
 }
