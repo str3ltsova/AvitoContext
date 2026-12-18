@@ -209,7 +209,9 @@ a[href][class*="rounded-"]:not([aria-disabled="true"]):active,
 }
 
 button.payment-method-option:not(:disabled):hover,
-button.payment-method-option:not(:disabled):active {
+button.payment-method-option:not(:disabled):active,
+.terms-switch button:not(:disabled):hover,
+.terms-switch button:not(:disabled):active {
   scale: 1;
 }
 

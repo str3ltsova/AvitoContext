@@ -1079,7 +1079,7 @@ function ChangeProposal({ selected, comment, error, onSelect, onCommentChange }:
 
 function TermsToggle({ selected, onShowFull, onShowSummary, className = "mt-6" }: { selected: "summary" | "full"; onShowFull: () => void; onShowSummary: () => void; className?: string }) {
   return (
-    <div aria-label="Вид условий аренды" className={`${className} relative grid h-10 grid-cols-2 rounded-pill bg-surface p-0.5`}>
+    <div aria-label="Вид условий аренды" className={`${className} terms-switch relative grid h-10 grid-cols-2 rounded-pill bg-surface p-0.5`}>
       <span aria-hidden="true" className={`absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-pill bg-canvas shadow-sm transition-transform duration-300 ease-out ${selected === "full" ? "translate-x-full" : "translate-x-0"}`} />
       <button aria-pressed={selected === "summary"} className={`relative z-[1] rounded-pill px-3 text-caption transition-colors duration-200 ${selected === "summary" ? "text-ink" : "text-secondary"}`} onClick={onShowSummary} type="button">Кратко</button>
       <button aria-pressed={selected === "full"} className={`relative z-[1] rounded-pill px-3 text-caption transition-colors duration-200 ${selected === "full" ? "text-ink" : "text-secondary"}`} onClick={onShowFull} type="button">Весь документ</button>
