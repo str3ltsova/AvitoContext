@@ -822,7 +822,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
                   <>
                     <div className="grid gap-2">
                       <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary transition-colors hover:bg-primary-pressed" onClick={openProposal} type="button">Предложить изменения</button>
-                      <button className="flex h-[44px] w-full items-center justify-center rounded-button px-6 text-[16px] font-normal text-ink" onClick={() => role === "tenant" ? (setTenantSignError(""), setConfirmMismatchOpen(true)) : (setDocumentTitle("Договор найма жилого помещения"), setDocumentReturnView("terms"), setView("document"))} type="button">{role === "tenant" ? "Все равно согласиться" : "Открыть договор"}</button>
+                      <button className={`flex w-full items-center justify-center rounded-button px-6 text-[16px] font-normal ${role === "tenant" ? "h-[52px] bg-secondary-action text-brand transition-colors hover:bg-secondary-action-pressed" : "h-[44px] text-ink"}`} onClick={() => role === "tenant" ? (setTenantSignError(""), setConfirmMismatchOpen(true)) : (setDocumentTitle("Договор найма жилого помещения"), setDocumentReturnView("terms"), setView("document"))} type="button">{role === "tenant" ? "Все равно согласиться" : "Открыть договор"}</button>
                     </div>
                   </>
                 )}
@@ -986,13 +986,11 @@ function ContractTermsSkeleton() {
 function RentalTerms({ selected, corrected, onShowFull, onShowSummary, onOpen }: { selected: "terms" | "full-terms"; corrected: boolean; onShowFull: () => void; onShowSummary: () => void; onOpen: (title: string) => void }) {
   return (
     <section aria-labelledby="rental-terms-title" className="pb-4">
-      <header>
+      <header className="flex flex-col gap-2">
         <h1 className="text-heading-large font-medium" id="rental-terms-title">Проверьте условия</h1>
-        <div className="flex flex-wrap items-center justify-between gap-x-2">
-          <p className="text-caption text-secondary">Версия {corrected ? "2" : "1"} от 16 ноября 2026</p>
-        </div>
+        <p className="text-caption text-secondary">Версия {corrected ? "2" : "1"} от 16 ноября 2026</p>
       </header>
-      <TermsToggle className="mt-1" selected={selected === "terms" ? "summary" : "full"} onShowFull={onShowFull} onShowSummary={onShowSummary} />
+      <TermsToggle className="mt-3" selected={selected === "terms" ? "summary" : "full"} onShowFull={onShowFull} onShowSummary={onShowSummary} />
       {selected === "terms" ? <div className="mt-4 grid gap-4">
         {corrected ? <article className="rounded-[20px] border border-[#F2F1F0] bg-canvas p-4 shadow-card">
           <span className="inline-flex min-h-6 items-center rounded-pill bg-[#F2FFF6] px-3 py-1 text-[12px] font-medium leading-4 text-[#166536]">Все в порядке, можно подписывать</span>
