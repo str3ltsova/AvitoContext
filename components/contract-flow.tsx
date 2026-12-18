@@ -1,6 +1,7 @@
 "use client";
 
 import { RentalAssistant } from "@/components/rental-assistant";
+import { ProfileAvatar } from "@/components/profile-avatar";
 
 import contractPages from "@/lib/contract-template.json";
 import { fetchAccountApi } from "@/lib/account-api";
@@ -87,6 +88,13 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
   const [signatureSending, setSignatureSending] = useState(false);
   const [signatureError, setSignatureError] = useState("");
   const [confirmMismatchOpen, setConfirmMismatchOpen] = useState(false);
+  const [govKeyHelpOpen, setGovKeyHelpOpen] = useState(false);
+  useEffect(() => {
+    if (!govKeyHelpOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setGovKeyHelpOpen(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [govKeyHelpOpen]);
   const [tenantSigning, setTenantSigning] = useState(false);
   const [tenantSignError, setTenantSignError] = useState("");
   const [govKeyBusy, setGovKeyBusy] = useState(false);
@@ -759,6 +767,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
         )}
         {proposalError && view === "document" && !historyOpen && <p className="mx-auto mt-2 w-full max-w-[366px] text-caption text-[#E84B4B]" role="alert">{proposalError}</p>}
         {historyOpen && view !== "prepare-documents" && view !== "generating" && <HistoryDialog afterSubmit={historyAfterSubmit} busy={proposalBusy} error={proposalError} onClose={closeHistory} onContinue={() => { setHistoryOpen(false); setHistoryAfterSubmit(false); }} onHome={() => router.push(backHref)} onResolve={resolveProposal} proposals={proposalHistory} readOnly={readOnly} role={role} />}
+        {govKeyHelpOpen && view === "goskey" && <div className="absolute inset-0 z-40 flex items-center justify-center bg-ink/55 px-5" role="presentation"><section aria-labelledby="govkey-help-title" aria-modal="true" className="w-full max-w-sm rounded-sheet bg-canvas p-5 shadow-card" role="dialog"><h2 className="text-heading-small font-medium" id="govkey-help-title">Как подписать через Госключ</h2><ol className="mt-3 list-decimal space-y-2 pl-5 text-body text-ink"><li>Проверьте документы на экране.</li><li>Нажмите «Подписать через Госключ».</li><li>В учебном прототипе подпись подтверждается в интерфейсе. Дождитесь второй стороны.</li></ol><button autoFocus className="mt-5 h-11 w-full rounded-button bg-secondary-action text-brand" onClick={() => setGovKeyHelpOpen(false)} type="button">Понятно</button></section></div>}
         {signatureSent && <div className="absolute inset-0 z-30 flex items-center justify-center bg-ink/30 px-5" role="presentation"><section aria-labelledby="signature-sent-title" aria-modal="true" className="w-full max-w-sm rounded-sheet bg-canvas p-5 text-center shadow-card" role="dialog"><span aria-hidden="true" className="signature-success-mark mx-auto grid size-12 place-items-center rounded-full bg-[#F2FFF6]"><svg className="signature-success-check size-6 text-[#166536]" fill="none" viewBox="0 0 24 24"><path className="signature-success-check-path" d="M5 12L9 16L19 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" /></svg></span><h2 className="mt-3 text-heading-small font-medium" id="signature-sent-title">Договор отправлен на подписание</h2><p className="mt-2 text-caption text-secondary">Сообщим, когда Анна подпишет документ.</p><button className="mt-5 flex h-11 w-full items-center justify-center rounded-button bg-primary text-button font-medium text-on-primary" onClick={() => router.push(`/documents?role=${role}${accountMode ? "&account=1&mode=database" : ""}`)} type="button">Перейти в документы</button></section></div>}
         {confirmMismatchOpen && <div className="absolute inset-0 z-40 flex items-center justify-center bg-ink/55 px-5" role="presentation"><section aria-labelledby="confirm-mismatch-title" aria-modal="true" className="w-full max-w-sm rounded-sheet bg-canvas p-5 shadow-card" role="alertdialog"><h2 className="text-heading-small font-medium" id="confirm-mismatch-title">Вы уверены?</h2><p className="mt-2 text-caption text-secondary">В договоре есть спорные моменты. Если продолжить, откроется Госключ для подписания.</p>{tenantSignError && <p className="mt-3 text-caption text-danger" role="alert">{tenantSignError}</p>}<div className="mt-5 grid gap-2"><button className="flex h-11 w-full items-center justify-center rounded-button bg-primary text-button font-medium text-on-primary disabled:opacity-60" disabled={tenantSigning} onClick={() => void signDespiteMismatch()} type="button">{tenantSigning ? "Открываем Госключ…" : "Продолжить в Госключ"}</button><button className="flex h-11 w-full items-center justify-center rounded-button text-button text-ink" disabled={tenantSigning} onClick={() => setConfirmMismatchOpen(false)} type="button">Вернуться к условиям</button></div></section></div>}
       </main>
@@ -784,7 +793,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
             </div> : view === "goskey" ? <div className="grid gap-2">
               {govKeyError && <p className="text-caption text-danger" role="alert">{govKeyError}</p>}
               {(() => { const ownSigned = role === "tenant" ? govKeyStatus === "tenant_signed" || govKeyStatus === "signed" : govKeyStatus === "landlord_signed" || govKeyStatus === "signed"; return <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-medium text-on-primary disabled:cursor-not-allowed disabled:opacity-50" disabled={govKeyBusy || ownSigned} onClick={() => void completeGovKeySigning()} type="button">{govKeyBusy ? "Подписываем…" : govKeyStatus === "signed" ? "Договор подписан" : ownSigned ? "Ожидаем вторую подпись" : "Подписать через Госключ"}</button>; })()}
-              <button aria-disabled="true" className="flex h-[52px] w-full cursor-default items-center justify-center bg-transparent px-6 text-[14px] text-black" disabled type="button">Как подписать через Госключ</button>
+              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-secondary-action px-6 text-[16px] font-normal text-brand transition-colors hover:bg-secondary-action-pressed" onClick={() => setGovKeyHelpOpen(true)} type="button">Как подписать через Госключ</button>
             </div> : waitingForCurrentTerms ? <div aria-hidden="true" className="grid gap-2"><div className="h-[52px] rounded-button deal-skeleton" /><div className="h-11 rounded-button deal-skeleton" /></div> : view === "suggest-changes" ? (
               <div className="grid gap-1">
                 <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-text" disabled={!selectedClause || !proposalComment.trim() || proposalBusy || (accountMode && !dealResolved)} onClick={submitProposal} type="button">{proposalBusy ? "Отправляем…" : accountMode && !dealResolved ? "Проверяем сделку…" : "Предложить"}</button>
@@ -846,8 +855,8 @@ function GovKeySigning({ error, role, status, onRetry, onLogin, onOpenDocument }
     </header>
     <h2 className="mt-4 text-[20px] font-medium leading-6 text-ink">Участники</h2>
     <div className="mt-3 overflow-hidden rounded-sheet border border-line bg-canvas p-4">
-      {[{ name: "Анна Смирнова", role: "tenant" as const, signed: tenantSigned }, { name: "Игорь Петров", role: "landlord" as const, signed: landlordSigned }].map((person, index) => <div className={`flex min-h-5 items-center justify-between gap-3 text-[14px] leading-5 ${index ? "mt-3 border-t border-line pt-3" : ""}`} key={person.role}>
-        <span className="truncate text-ink">{person.name}</span><span className={`flex-none ${person.signed ? "text-[#16834A]" : "text-[#FF8D1B]"}`}>{person.signed ? "Подписано" : "Ждет подписи"}</span>
+      {[{ name: "Анна Смирнова", role: "tenant" as const, signed: tenantSigned, avatar: "/assets/avatar-anna.jpg", initials: "АС" }, { name: "Игорь Петров", role: "landlord" as const, signed: landlordSigned, avatar: "/assets/avatar-tenant.png", initials: "ИП" }].map((person, index) => <div className={`flex min-h-8 items-center justify-between gap-3 text-[16px] font-medium leading-5 ${index ? "mt-3 border-t border-line pt-3" : ""}`} key={person.role}>
+        <span className="flex min-w-0 items-center gap-2"><ProfileAvatar initials={person.initials} size={32} src={person.avatar} /><span className="truncate text-ink">{person.name}</span></span><span className={`flex-none ${person.signed ? "text-[#16834A]" : "text-[#FF8D1B]"}`}>{person.signed ? "Подписано" : "Ждет подписи"}</span>
       </div>)}
     </div>
     <h2 className="mt-5 text-[20px] font-medium leading-6 text-ink">На подпись</h2>
