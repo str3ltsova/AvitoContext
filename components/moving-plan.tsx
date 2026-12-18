@@ -252,7 +252,7 @@ export function MovingPlan({ accountMode, handoverView = false, inspectionView =
       </div>
       <div className="mx-auto grid w-full max-w-[402px] flex-none gap-2 bg-canvas px-gutter pb-4 pt-2">
         <Link className="flex min-h-[52px] items-center justify-center rounded-button bg-primary px-4 text-on-primary" href={`${handoverHref}&step=inspection`}>Начать осмотр</Link>
-        <Link className="flex min-h-[52px] items-center justify-center rounded-button bg-surface px-4 text-ink hover:bg-disabled-bg" href={dealHref}>Вернуться на главную</Link>
+        <Link className="flex min-h-[52px] items-center justify-center rounded-button bg-surface px-4 text-ink hover:brightness-95 active:brightness-90" href={dealHref}>Вернуться на главную</Link>
       </div>
     </section>;
   }

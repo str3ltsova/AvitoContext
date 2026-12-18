@@ -379,7 +379,7 @@ export function InspectionChecklist({ backHref, draftKey }: { backHref: string; 
           {review ? "Вернуться к осмотру" : nextRoom ? "Перейти к следующей комнате" : "Посмотреть итоги"}
         </button>
         {!review && <button
-          className="min-h-[52px] rounded-button bg-surface px-4 text-body font-medium text-ink hover:bg-disabled-bg disabled:opacity-60"
+          className="min-h-[52px] rounded-button bg-surface px-4 text-body font-medium text-ink hover:brightness-95 active:brightness-90 disabled:opacity-60"
           disabled={!ready || saving}
           onClick={() => openEditor({ kind: "defect", itemId: room.id, title: entryLabels.defect })}
           type="button"
@@ -406,7 +406,7 @@ export function InspectionChecklist({ backHref, draftKey }: { backHref: string; 
         </label>
         {formError && <p className="text-caption text-danger" role="alert">{formError}</p>}
         <button className="min-h-11 rounded-button bg-primary px-4 text-on-primary" disabled={saving} type="submit">{saving ? "Сохраняем…" : "Сохранить"}</button>
-        <button className="min-h-11 rounded-button bg-surface px-4 text-ink hover:bg-disabled-bg" disabled={saving} onClick={() => dialog.current?.close()} type="button">Отмена</button>
+        <button className="min-h-11 rounded-button bg-surface px-4 text-ink hover:brightness-95 active:brightness-90" disabled={saving} onClick={() => dialog.current?.close()} type="button">Отмена</button>
       </form>}
     </dialog>
   </section>;

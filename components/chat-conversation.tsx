@@ -174,7 +174,7 @@ export function ChatConversation({ instant, role, accountMode = false }: { insta
                 <button className="min-h-13 rounded-button bg-primary px-6 py-4 text-button font-normal text-on-primary transition-colors hover:bg-primary-pressed disabled:opacity-60" disabled={decisionBusy} onClick={() => void respondToInvitation("accept")} type="button">
                   {decisionBusy ? "Обрабатываем…" : "Принять приглашение"}
                 </button>
-                <button className="min-h-13 rounded-button bg-surface px-6 py-3 text-button font-normal text-ink transition-colors hover:bg-disabled-bg disabled:opacity-60" disabled={decisionBusy} onClick={() => void respondToInvitation("decline")} type="button">
+                <button className="min-h-13 rounded-button bg-surface px-6 py-3 text-button font-normal text-ink transition-colors hover:brightness-95 active:brightness-90 disabled:opacity-60" disabled={decisionBusy} onClick={() => void respondToInvitation("decline")} type="button">
                   Отказаться
                 </button>
                 {decisionError && <p aria-live="assertive" className="text-caption text-danger">{decisionError}</p>}

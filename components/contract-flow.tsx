@@ -704,7 +704,7 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
                     <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5m4-1v5l3 2"/></svg>
                   </button>
                   <RentalAssistant iconOnly />
-                </div> : <button className="flex-none rounded-pill bg-surface px-3 py-2 text-caption text-ink hover:bg-disabled-bg" onClick={openHistory} type="button">История правок</button>}
+                </div> : <button className="flex-none rounded-pill bg-surface px-3 py-2 text-caption text-ink hover:brightness-95 active:brightness-90" onClick={openHistory} type="button">История правок</button>}
               </div>
             )
           )}
@@ -777,27 +777,27 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
           <div className={`mx-auto w-[calc(100%-32px)] max-w-[366px] ${view === "payment" && role === "tenant" && !paymentComplete ? "h-[84px] pb-8 pt-0" : view === "payment" && paymentComplete && role === "tenant" || view === "goskey-complete" && role === "tenant" ? "h-[158px] pt-6" : "pb-2 pt-2 @md:pb-4"}`}>
             {view === "payment" ? role === "tenant" && paymentComplete ? <div className="grid h-[104px] grid-rows-2">
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 font-button text-button-primary font-[450] text-on-primary" onClick={() => router.push(`/plan?role=tenant${accountMode ? "&account=1&mode=database" : ""}`)} type="button">Открыть план переезда</button>
-              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:bg-disabled-bg px-6 font-button text-button-primary font-[450] text-ink" onClick={() => router.push(backHref)} type="button">На главную</button>
+              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 px-6 font-button text-button-primary font-[450] text-ink" onClick={() => router.push(backHref)} type="button">На главную</button>
             </div> : role === "tenant" && !paymentComplete ? <div className="grid gap-2">
               {paymentError && <p className="text-caption text-danger" role="alert">{paymentError}</p>}
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 font-button text-button-primary font-[450] text-on-primary disabled:opacity-60" disabled={paymentBusy} onClick={() => void completeFirstPayment()} type="button">{paymentBusy ? "Проводим оплату…" : `Оплатить ${formatRubles(rentAmount * 2)}`}</button>
             </div> : <div className="grid gap-2">
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-medium text-on-primary" onClick={() => router.push(backHref)} type="button">На главную</button>
-              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:bg-disabled-bg px-6 text-[16px] font-medium text-ink" onClick={() => router.push(`/documents?role=${role}${accountMode ? "&account=1&mode=database" : ""}`)} type="button">Перейти в документы</button>
+              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 px-6 text-[16px] font-medium text-ink" onClick={() => router.push(`/documents?role=${role}${accountMode ? "&account=1&mode=database" : ""}`)} type="button">Перейти в документы</button>
             </div> : view === "goskey-complete" && role === "tenant" ? <div className="grid h-[104px] grid-rows-2 gap-0">
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-medium text-on-primary" onClick={() => setView("payment")} type="button">Перейти к оплате</button>
-              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:bg-disabled-bg px-6 text-[16px] font-medium text-ink" onClick={() => router.push(backHref)} type="button">На главную</button>
+              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 px-6 text-[16px] font-medium text-ink" onClick={() => router.push(backHref)} type="button">На главную</button>
             </div> : view === "goskey-waiting" || view === "goskey-complete" ? <div className="grid gap-2">
               <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-medium text-on-primary" onClick={() => router.push(backHref)} type="button">На главную</button>
-              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:bg-disabled-bg px-6 text-[16px] font-medium text-ink" onClick={() => router.push(`/documents?role=${role}${accountMode ? "&account=1&mode=database" : ""}`)} type="button">Перейти в документы</button>
+              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 px-6 text-[16px] font-medium text-ink" onClick={() => router.push(`/documents?role=${role}${accountMode ? "&account=1&mode=database" : ""}`)} type="button">Перейти в документы</button>
             </div> : view === "goskey" ? <div className="grid gap-2">
               {govKeyError && <p className="text-caption text-danger" role="alert">{govKeyError}</p>}
               {(() => { const ownSigned = role === "tenant" ? govKeyStatus === "tenant_signed" || govKeyStatus === "signed" : govKeyStatus === "landlord_signed" || govKeyStatus === "signed"; return <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-medium text-on-primary disabled:cursor-not-allowed disabled:opacity-50" disabled={govKeyBusy || ownSigned} onClick={() => void completeGovKeySigning()} type="button">{govKeyBusy ? "Подписываем…" : govKeyStatus === "signed" ? "Договор подписан" : ownSigned ? "Ожидаем вторую подпись" : "Подписать через Госключ"}</button>; })()}
-              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface px-6 text-[16px] font-normal text-ink transition-colors hover:bg-disabled-bg" onClick={() => setGovKeyHelpOpen(true)} type="button">Как подписать через Госключ</button>
+              <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface px-6 text-[16px] font-normal text-ink transition-colors hover:brightness-95 active:brightness-90" onClick={() => setGovKeyHelpOpen(true)} type="button">Как подписать через Госключ</button>
             </div> : waitingForCurrentTerms ? <div aria-hidden="true" className="grid gap-2"><div className="h-[52px] rounded-button deal-skeleton" /><div className="h-11 rounded-button deal-skeleton" /></div> : view === "suggest-changes" ? (
               <div className="grid gap-1">
                 <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary disabled:cursor-not-allowed disabled:bg-disabled-bg disabled:text-disabled-text" disabled={!selectedClause || !proposalComment.trim() || proposalBusy || (accountMode && !dealResolved)} onClick={submitProposal} type="button">{proposalBusy ? "Отправляем…" : accountMode && !dealResolved ? "Проверяем сделку…" : "Предложить"}</button>
-                <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:bg-disabled-bg px-6 text-[16px] font-normal text-ink" onClick={() => setView(proposalReturnView)} type="button">Отмена</button>
+                <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 px-6 text-[16px] font-normal text-ink" onClick={() => setView(proposalReturnView)} type="button">Отмена</button>
               </div>
             ) : view === "document" ? (
               <div className="grid gap-3">
@@ -812,10 +812,10 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
                 {readOnly ? <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary" onClick={() => router.push(backHref)} type="button">Вернуться к документам</button> : role === "landlord" ? <div className="grid gap-2">
                   <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary disabled:cursor-wait disabled:opacity-60" disabled={signatureSending || (accountMode && !dealResolved)} onClick={sendForSignature} type="button">{signatureSending ? "Отправляем…" : "Подтвердить договор"}</button>
                   {signatureError && <p className="px-1 text-[12px] leading-4 text-danger" role="alert">{signatureError}</p>}
-                  <button aria-disabled="true" className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:bg-disabled-bg px-6 text-[16px] font-normal text-ink" type="button">Скорректировать договор</button>
+                  <button aria-disabled="true" className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 px-6 text-[16px] font-normal text-ink" type="button">Скорректировать договор</button>
                 </div> : <div className="grid gap-2">
                   <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary transition-colors hover:bg-primary-pressed" onClick={goBackFromTerms} type="button">Вернуться назад</button>
-                  <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:bg-disabled-bg px-6 text-[16px] font-normal text-ink" onClick={openProposal} type="button">Предложить изменения</button>
+                  <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 px-6 text-[16px] font-normal text-ink" onClick={openProposal} type="button">Предложить изменения</button>
                 </div>}
               </div>
             ) : (
@@ -825,14 +825,14 @@ export function ContractFlow({ backHref, role, accountMode = false, initialView,
                   <>
                     <div className="grid gap-2">
                       <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary transition-colors hover:bg-primary-pressed" onClick={acceptTerms} type="button">Условия подходят</button>
-                      <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface px-6 text-[16px] font-normal text-ink transition-colors hover:bg-disabled-bg" onClick={openProposal} type="button">Предложить изменения</button>
+                      <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface px-6 text-[16px] font-normal text-ink transition-colors hover:brightness-95 active:brightness-90" onClick={openProposal} type="button">Предложить изменения</button>
                     </div>
                   </>
                 ) : (
                   <>
                     <div className="grid gap-2">
                       <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-[16px] font-normal text-on-primary transition-colors hover:bg-primary-pressed" onClick={openProposal} type="button">Предложить изменения</button>
-                      <button className={`flex w-full items-center justify-center rounded-button px-6 text-[16px] font-normal h-[52px] bg-surface text-ink transition-colors hover:bg-disabled-bg`} onClick={() => role === "tenant" ? (setTenantSignError(""), setConfirmMismatchOpen(true)) : (setDocumentTitle("Договор найма жилого помещения"), setDocumentReturnView("terms"), setView("document"))} type="button">{role === "tenant" ? "Все равно согласиться" : "Открыть договор"}</button>
+                      <button className={`flex w-full items-center justify-center rounded-button px-6 text-[16px] font-normal h-[52px] bg-surface text-ink transition-colors hover:brightness-95 active:brightness-90`} onClick={() => role === "tenant" ? (setTenantSignError(""), setConfirmMismatchOpen(true)) : (setDocumentTitle("Договор найма жилого помещения"), setDocumentReturnView("terms"), setView("document"))} type="button">{role === "tenant" ? "Все равно согласиться" : "Открыть договор"}</button>
                     </div>
                   </>
                 )}
@@ -1216,7 +1216,7 @@ function HistoryDialog({ proposals, role, busy, error, onClose, onContinue, onHo
         </div>
         {afterSubmit ? <div className="mt-4 grid flex-none gap-2">
           <button className="flex h-11 items-center justify-center rounded-button bg-primary text-button font-medium text-on-primary" onClick={onHome} type="button">На главную</button>
-          <button className="flex h-[52px] items-center justify-center rounded-button bg-surface hover:bg-disabled-bg text-button font-medium text-ink" onClick={onContinue} type="button">Продолжить проверку условий</button>
+          <button className="flex h-[52px] items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 text-button font-medium text-ink" onClick={onContinue} type="button">Продолжить проверку условий</button>
         </div> : <button className="mt-4 flex h-11 flex-none items-center justify-center rounded-button bg-primary text-button font-medium text-on-primary" onClick={onClose} type="button">Закрыть</button>}
       </section>
     </div>
