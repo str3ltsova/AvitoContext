@@ -1215,8 +1215,8 @@ function HistoryDialog({ proposals, role, busy, error, onClose, onContinue, onHo
           ))}
         </div>
         {afterSubmit ? <div className="mt-4 grid flex-none gap-2">
-          <button className="flex h-11 items-center justify-center rounded-button bg-primary text-button font-medium text-on-primary" onClick={onHome} type="button">На главную</button>
-          <button className="flex h-[52px] items-center justify-center rounded-button bg-surface hover:brightness-95 active:brightness-90 text-button font-medium text-ink" onClick={onContinue} type="button">Продолжить проверку условий</button>
+          <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-primary px-6 text-button font-medium text-on-primary" onClick={onHome} type="button">На главную</button>
+          <button className="flex h-[52px] w-full items-center justify-center rounded-button bg-surface px-6 hover:brightness-95 active:brightness-90 text-button font-medium text-ink" onClick={onContinue} type="button">Продолжить проверку условий</button>
         </div> : <button className="mt-4 flex h-11 flex-none items-center justify-center rounded-button bg-primary text-button font-medium text-on-primary" onClick={onClose} type="button">Закрыть</button>}
       </section>
     </div>
