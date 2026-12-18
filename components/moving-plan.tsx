@@ -71,7 +71,7 @@ function MovingTimeline({ moveIn, apartment, dealHref, photo, handoverDay, onHan
           <p className="text-caption text-secondary">
             С <time dateTime={firstDate}>{formatMoveInDate(firstDate)}</time> по <time dateTime={lastDate}>{formatMoveInDate(lastDate)}</time>
           </p>
-          <Link className="inline-flex min-h-11 items-center justify-center rounded-control bg-neutral-action px-3 text-caption font-medium text-ink focus-visible:outline-2 focus-visible:outline-brand" href={dealHref} prefetch>Открыть сделку</Link>
+          <Link className="inline-flex min-h-11 items-center justify-center rounded-control bg-surface px-3 text-caption font-medium text-ink focus-visible:outline-2 focus-visible:outline-brand" href={dealHref} prefetch>Открыть сделку</Link>
         </div>
       </div>
     </article>
@@ -252,7 +252,7 @@ export function MovingPlan({ accountMode, handoverView = false, inspectionView =
       </div>
       <div className="mx-auto grid w-full max-w-[402px] flex-none gap-2 bg-canvas px-gutter pb-4 pt-2">
         <Link className="flex min-h-[52px] items-center justify-center rounded-button bg-primary px-4 text-on-primary" href={`${handoverHref}&step=inspection`}>Начать осмотр</Link>
-        <Link className="flex min-h-[52px] items-center justify-center rounded-button bg-neutral-action px-4 text-ink hover:bg-neutral-action-pressed" href={dealHref}>Вернуться на главную</Link>
+        <Link className="flex min-h-[52px] items-center justify-center rounded-button bg-surface px-4 text-ink hover:bg-disabled-bg" href={dealHref}>Вернуться на главную</Link>
       </div>
     </section>;
   }
@@ -326,7 +326,7 @@ export function MovingPlan({ accountMode, handoverView = false, inspectionView =
         </fieldset>
         <form className="mt-2 flex gap-2" onSubmit={addItem}>
           <input aria-label="Новый пункт" className="min-w-0 flex-1 rounded-control bg-surface px-3 text-body" disabled={!ready} maxLength={100} onChange={(event) => setItemName(event.target.value)} placeholder="Добавить свою вещь" required value={itemName} />
-          <button className="min-h-11 rounded-button bg-neutral-action px-4 text-button-small font-medium text-ink disabled:opacity-60" disabled={!ready} type="submit">Добавить</button>
+          <button className="min-h-11 rounded-button bg-surface px-4 text-button-small font-medium text-ink disabled:opacity-60" disabled={!ready} type="submit">Добавить</button>
         </form>
         {ready && !storageKey && <p className="mt-2 text-caption text-secondary">Изменения доступны до закрытия страницы.</p>}
       </section>

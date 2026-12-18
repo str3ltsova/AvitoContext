@@ -107,13 +107,13 @@ export function RentalTabContent({ active, accountMode, previewEmpty, dealsHref,
   }
 
   const copy = emptyCopy[active];
-  const actionClass = "mt-5 inline-flex min-h-11 items-center justify-center rounded-button bg-neutral-action px-5 text-button-small font-medium text-ink";
+  const actionClass = "mt-5 inline-flex min-h-11 items-center justify-center rounded-button bg-surface px-5 text-button-small font-medium text-ink";
 
   if (current === "empty") {
     return (
       <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center">
         <RentalInfoPanel description={copy.description} icon={copy.image} tintIcon title={copy.title}>
-          <Link className="mt-4 inline-flex min-h-11 w-full max-w-[297px] items-center justify-center rounded-button bg-neutral-action px-5 text-button font-medium text-ink" href={dealsHref}>
+          <Link className="mt-4 inline-flex min-h-11 w-full max-w-[297px] items-center justify-center rounded-button bg-surface px-5 text-button font-medium text-ink" href={dealsHref}>
             К сделкам
           </Link>
         </RentalInfoPanel>

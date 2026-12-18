@@ -90,7 +90,7 @@ export function LoginForm({ initialSignup, initialMessage, nextPath }: { initial
       <button className="flex min-h-13 w-full items-center justify-center rounded-button bg-primary px-6 text-button font-medium text-on-primary transition-colors active:bg-primary-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60" disabled={busy} type="submit">
         {busy ? "Подождите…" : signup ? "Создать аккаунт арендатора" : "Войти"}
       </button>
-      <Link aria-current={signup ? "page" : undefined} className="flex min-h-13 w-full items-center justify-center rounded-button bg-neutral-action text-button font-medium text-ink transition-colors hover:bg-neutral-action-pressed active:bg-neutral-action-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href={signup ? "/auth" : "/auth?mode=signup"}>
+      <Link aria-current={signup ? "page" : undefined} className="flex min-h-13 w-full items-center justify-center rounded-button bg-surface text-button font-medium text-ink transition-colors hover:bg-disabled-bg active:bg-disabled-bg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand" href={signup ? "/auth" : "/auth?mode=signup"}>
         {signup ? "Уже есть аккаунт? Войти" : "Создать аккаунт"}
       </Link>
       <p className="text-caption text-secondary">Новый аккаунт автоматически получает роль арендатора. Роль арендодателя назначается администратором и не выбирается в форме.</p>

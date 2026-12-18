@@ -305,7 +305,7 @@ export function DealOpenAction({ href, role, accountMode }: { href: string; role
         <h2 className="text-heading-small font-medium text-ink" id="deal-waiting-title">Ожидаем договор</h2>
         <p className="mt-2 text-body leading-5 text-secondary">{message}</p>
         <div className="mt-5 grid gap-2">
-          {status === "error" && <button className="min-h-11 rounded-button bg-neutral-action px-4 text-button-small font-medium text-ink" onClick={() => { setStatus("loading"); void refresh(); }} type="button">Проверить еще раз</button>}
+          {status === "error" && <button className="min-h-11 rounded-button bg-surface px-4 text-button-small font-medium text-ink" onClick={() => { setStatus("loading"); void refresh(); }} type="button">Проверить еще раз</button>}
           <button className="min-h-11 rounded-button bg-primary px-4 text-button-small font-medium text-on-primary" onClick={() => setDialogOpen(false)} type="button">Понятно</button>
         </div>
       </section>
